@@ -1,0 +1,1436 @@
+\documentclass[11pt,a4paper,reqno,oneside]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=28mm,top=29mm,bottom=25mm,headheight=14pt,headsep=7mm]{geometry}
+\usepackage{amssymb,booktabs,tikz}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\hypersetup{pdftitle={Connectivity thresholds for ordinary and radial crossing-free partition graphs},
+  pdfauthor={},pdfsubject={Combinatorial convexity and geometric reconfiguration},pdfkeywords={combinatorial convexity, partition graphs, reconfiguration}}
+\definecolor{cut}{RGB}{0,97,124}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\PP}{\mathcal P}
+\newcommand{\co}{\operatorname{conv}}
+\newcommand{\hp}[1]{\widehat{#1}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\W}{\mathcal W}
+\newcommand{\idx}{\mathcal I}
+\newcommand{\prg}[1]{\mbox{\texttt{#1}}}
+\setlength{\emergencystretch}{2em}
+\setlength{\textfloatsep}{14pt plus 3pt minus 3pt}
+\setlength{\intextsep}{12pt plus 3pt minus 2pt}
+\raggedbottom
+\newcommand{\N}{\mathcal N}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\sig}{\operatorname{sig}}
+\newcommand{\radg}{G_k^{\circ}}
+\newcommand{\cP}{\mathcal P}
+\newcommand{\Aff}{\operatorname{Aff}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\lab}[1]{\par\smallskip\noindent\textbf{#1.}~}
+\allowdisplaybreaks[2]
+\title[Connectivity of crossing-free partition graphs]{Connectivity thresholds for ordinary and radial\\ crossing-free partition graphs}
+\subjclass[2020]{Primary 52A37, Secondary 05C40, 05C12, 52C35}
+\keywords{Crossing-free partition, reconfiguration, radial partition, isolated vertex, convex separation, graph diameter}
+\hyphenation{tests prop-o-si-tions prop-o-si-tion}
+\begin{document}
+\begin{abstract}
+We classify the pairs $(d,k)$, $d,k\ge2$, for which every set of $n>k$ points in $\R^d$ has a connected graph of crossing-free $k$-partitions under single-point transfers. In the plane connectivity holds for every $k$. The largest such $k$ is four in dimension three and three in higher dimensions. For radial partitions these thresholds shift up one dimension, whether the center varies or is fixed off all lines through pairs of points. At $k=n-1$ both radial graphs are connected line graphs, yet connectivity can fail at intermediate values of $k$ even for a fixed set and center. We give a two-cut argument completing the earlier proof of radial connectivity in dimension three. For every finite point set in three dimensions, without a general-position assumption, the ordinary four-partition graph has diameter at most $13(n-4)$. We exhibit isolated five-partitions on 40 points in dimension three and isolated four-partitions on 26 points in dimension four. A computer-assisted example on thirteen points in general position in $\R^3$ gives a disconnected six-partition graph without isolated vertices. The main theorems and the finite certificates have been formalized in Lean~4.
+\end{abstract}
+\maketitle
+\section{Introduction and results}
+Let $S$ be a set of $n$ distinct points in $\R^d$, with $2\le k<n$. A partition of $S$ into $k$ nonempty parts is \emph{crossing-free} if the convex hulls of distinct parts are disjoint. Its parts are unordered. We use labels only to describe the transfer of one point from one part to another. The graph $G_k(S)$ has these partitions as vertices, with edges given by such transfers. An immovable partition is an isolated vertex. We include the one-vertex case $n=k$ where indicated.
+
+A partition is \emph{radial} if the strictly separating hyperplanes for all pairs of parts can be chosen through a common point $p$. Write $\radg(S)$ for the subgraph of $G_k(S)$ induced by the radial partitions. The center may vary. Write $G_k(S,p)$ for the induced graph in which the center is fixed at $p$. We call $p$ generic if it lies on no line determined by two samples.
+
+Alon and Onn \cite{AO} considered the enumeration of separable partitions. The graph was introduced by G\'omez-Galicia, Maldonado, Oliveros and Torres \cite{GMOT}, following work on reconfiguration of Tverberg partitions \cite{ORST}. They proved connectivity in the plane for every $k$, and in every dimension for $k=2,3$. For $d\ge3$ they constructed immovable partitions for $k\ge6$ and conjectured universal connectivity for $k=4,5$. Their proof of three-dimensional radial connectivity with variable centers uses the fixed generic center case \cite[Theorems~5.8 and~5.10]{GMOT}. Section~\ref{radial} explains a missing step concerning the number of parts on each side of a cut and gives an alternative proof using their expansion method. In dimension four we connect projections with two shared coordinates. Among the conjectured cases with $d\ge3$, only $(d,k)=(3,4)$ has universal connectivity.
+
+\begin{theorem}\label{threshold}
+For each $d\ge2$, the table gives the largest $k$ for which connectivity holds for \emph{every} finite $S\subset\R^d$ with $|S|>k$. All smaller admissible $k$ have the same property. The radial row also applies to $G_k(S,p)$ universally over $S$ and generic $p$. For each finite entry $K$ and each $k>K$ there exists a general-position $S$ with $|S|>k$ for which the corresponding graph is disconnected and has an isolated vertex. In the fixed-center case one can choose $p$ generic.
+\[
+\begin{array}{c|cccc}
+ & d=2&d=3&d=4&d\ge5\\\hline
+G_k &\infty&4&3&3\\
+G_k^\circ&\infty&\infty&4&3
+\end{array}
+\]
+\end{theorem}
+Here general position means that every subset of at most $d+1$ points is affinely independent. For $d=1$ ordinary partitions are intervals. A radial partition on a line has exactly two parts when $k\ge2$, so we exclude empty radial graphs from the table.
+
+\begin{theorem}\label{diamth}
+For $S\subset\R^3$ and $n\ge4$ the graph $G_4(S)$ is connected and
+\[
+ n-3-\lceil n/4\rceil\ \le\ \diam G_4(S)\ \le\ 13(n-4).
+\]
+\end{theorem}
+We have not optimized the coefficient 13. Let $D_4(n)$ be the maximum diameter over all $n$-point sets in $\R^3$. On a line, a partition is determined by three ordered cuts. Each move shifts one cut by one position. The extreme cut triples $(1,2,3)$ and $(n-3,n-2,n-1)$ are $3(n-4)$ moves apart. This is the exact collinear diameter \cite[Corollary~2.3]{GMOT}, so
+\[
+  3(n-4)\le D_4(n)\le13(n-4).
+\]
+
+\noindent\textbf{Consequences for the questions in \cite[Section~6]{GMOT}.}
+For the ordinary graph, the least $k$ admitting an isolated vertex on some set with $n>k$ is five in dimension three and four in higher dimensions. No $k$ forces isolation on every such set, as collinear sets show. Theorems~\ref{size} and~\ref{singletons} reduce the number of points, and Theorem~\ref{apex} and Proposition~\ref{thirteen} give disconnected graphs without isolated vertices. The prescribed-size classification remains partial (Section~\ref{few}).
+
+The following answers to the radial questions hold both for variable centers and for fixed generic centers.
+\begin{enumerate}
+\item In the requested range $2\le d<15$ all admissible $k$ work in dimensions two and three, exactly $k\le4$ in dimension four, and exactly $k\le3$ in dimensions five through fourteen. The last answer holds in every larger dimension as well.
+\item The least admissible $k$ guaranteeing connectivity is two in every dimension in the table. If $k=1$ is allowed, the graph has one vertex. The first failure of universal connectivity occurs at five parts in dimension four and four parts in dimensions at least five.
+\item Universal connectivity is downward closed in $k$. For one set, connectivity can fail and then return as $k$ increases, even with the same generic center throughout (Corollary~\ref{monotone}).
+\end{enumerate}
+In particular, for each $k\ge6$ and each $k'>k$ the dimension $N=\binom{k}{2}$ admits a general-position set with an isolated radial $k'$-partition. Here $N$ stays fixed while the set may depend on $k'$.
+
+\begin{theorem}\label{size}
+In each of the following ranges, every $n$ at least the displayed bound admits a general-position set in $\Z^d$ with an isolated vertex of $G_k(S)$.
+\[
+\begin{array}{c|c|c}
+ k&d&\text{bound}\\\hline
+ 4 &d\ge4&6(d+1)\\
+ 5 &d\ge3&10(d+1)\\
+ k\ge6&d\ge3&2k+\lfloor(d-3)/2\rfloor+(k-1)\lceil(d-3)/2\rceil
+\end{array}
+\]
+\end{theorem}
+For $k\ge6$ and $d>3$ this is strictly below $k2^{d-2}$, the size in \cite[Section~4]{GMOT}. For $d=k=4$ Proposition~\ref{minimal} lowers the sufficient size from 30 to 26 by a separate finite calculation. None of these bounds is claimed to be optimal. Theorem~\ref{singletons} gives a second bound, $k+6(d-1)$ for $k\ge7$, by allowing singleton parts. Proposition~\ref{thirteen} establishes disconnection without isolated vertices in general position by an exact finite computation for $(d,k,n)=(3,6,13)$. This is our only general-position example of this kind. The lift of Theorem~\ref{apex} gives unrestricted examples for $k=4,d\ge5$ and for $k\ge5,d\ge4$.
+
+We first give the constructive proof of Theorem~\ref{diamth}. A stronger sign restriction is proved separately in Section~\ref{structure}. Sections~\ref{contacts}--\ref{many} prove Theorem~\ref{size} and exhibit disconnected graphs without isolated vertices. Section~\ref{radial} completes Theorem~\ref{threshold}. Sections~\ref{few} and~\ref{decide} give a partial answer to the small-cardinality question of \cite[Section~6]{GMOT}. We distinguish explicit parameter ranges from a terminating decision procedure whose general cost is prohibitive.
+
+\paragraph{Related work.}
+Razen and Welzl \cite{RW} study the enumeration of crossing-free partitions in the plane. Hwang and Rothblum \cite[abstract]{HR} consider counting and generating partitions of points in general position with pairwise separating hyperplanes containing a prescribed set $E$. Taking $E=\{p\}$ gives the incidence condition in our fixed-center problem. A generation procedure would yield connectivity here only with an additional argument relating its steps to transfers between nonempty parts. At the end of Section~3 we compare the four scores used in our proof with power diagrams and clustering transformations \cite{B10,BV,BHZ}.
+
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{.215\linewidth}p{.325\linewidth}p{.40\linewidth}@{}}
+\toprule
+Question & Earlier results \cite{GMOT} & Contribution here\\
+\midrule
+Ordinary graph & Connected for $d=2$ or $k\le3$. For $d\ge3$, isolated examples for $k\ge6$. &
+For $d\ge3$ the conjecture for $k=4,5$ holds only at $(3,4)$. The diameter there is at most $13(n-4)$.\\[3pt]
+Radial graph & \raggedright Three-dimensional connectivity, Theorems 5.8 and 5.10. &
+Two-cut proof in dimension three and sharp thresholds in all higher dimensions for both center conventions.\\[3pt]
+Isolated partitions & $k2^{d-2}$ points for $k\ge6$ and $d\ge3$. &
+Linear in $d$ for fixed $k$. Singleton parts permit fewer than $2k$ points in dimension three for $k\ge13$.\\[3pt]
+\raggedright Disconnection without isolation & Open in Section 6. &
+A general-position example at $(d,k,n)=(3,6,13)$ by exact enumeration.\\[3pt]
+Small sets & Question for $n<3\cdot2^{d-2}-1$. &
+Connectivity for $n-k\le4$ in all dimensions. The classification remains partial.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Snoeyink and Stolfi \cite{SS} showed that among two to five convex objects with disjoint interiors in three dimensions, a nonempty proper subfamily can be translated to infinity while the others stay fixed, and that six objects can obstruct such a motion. In our five-part example the hulls admit such a separation, yet every transfer of a single sample is blocked. Translating a subfamily preserves each hull's shape, whereas transferring a point can change the hulls of the two parts involved.
+
+\section{Changing a single separator}\label{change}
+An exposed point of a finite set is a unique minimizer of an affine function on that set. Such a function may always be made injective by a small perturbation. Distinct compact disjoint convex sets admit a strict affine separator. On a finite set all strict comparisons persist under small perturbations.
+
+\begin{lemma}[Sweeping]\label{sweep}
+Let $F,G$ be affine functions nonzero at every point of a finite set $T$. The two sign assignments can be joined by strictly separable sign assignments, changing each point of opposite signs exactly once and no other points. We allow an empty side in this statement.
+\end{lemma}
+\begin{proof}
+Replace $G$ by a nearby $G'$ with the same signs. Along $(1-t)F+tG'$ the only events are zeros at points of opposite endpoint signs. A simultaneous event at $p\ne q$ requires $F(p)G'(q)-F(q)G'(p)=0$. This is a proper hyperplane condition on $G'$ because $(p,1),(q,1)$ are independent. Avoid all such hyperplanes and sample between successive events, including the two endpoints. Restore $G$ at the end. If the functions belong to a linear subspace, the proof still applies when evaluations at any two distinct points are linearly independent on it.
+\end{proof}
+
+\begin{lemma}[One mixed part]\label{mix}
+Let the given partition be crossing-free and let $h$ be an affine function nonzero at every point of $S$. Suppose a part $A$ lies in $h>0$, a part $B$ meets both sides, and all remaining parts lie in $h<0$. The points of $B$ in $h>0$ can be moved to $A$, one at a time.
+\end{lemma}
+\begin{proof}
+Sweep from a separator positive on $A$ and negative on $B$ to $h$ on $A\cup B$. The growing part stays positive, the shrinking part retains all its negative points, and the two stay strictly separated at each sampled stage.
+\end{proof}
+
+\begin{lemma}[Isolating an exposed point]\label{isolate}
+In a crossing-free partition into two or three parts, let $p\in A$ be exposed in the whole set. One can isolate $p$ in $|A|-1$ moves, transferring just its partners, each once.
+\end{lemma}
+\begin{proof}
+For two parts, sweep to a cut isolating $p$, keeping $p$ and the other part on their original sides. For three, separate the other two parts $B,C$ by a function nonzero on the whole set. Orient and name them so that $B$ is positive and $p,C$ are negative. Move the positive points of $A$, if any, to $B$ by Lemma~\ref{mix}. On the negative side apply the two-part argument to the remainder of $A$ and $C$. The cut keeps $B$ disjoint throughout.
+\end{proof}
+It follows in particular that two- and three-partition graphs are connected in all dimensions. Isolate the same exposed point at both ends and repeat on the remainder. Previously isolated points stay separated from all active points.
+
+A four-partition will be said to satisfy
+\begin{equation*}\tag{E}\label{easy}
+ \co P_i\cap\co(P_j\cup P_k)=\varnothing\qquad\text{for some distinct }i,j,k.
+\end{equation*}
+A singleton suffices. Separate two of the other parts by a hyperplane missing the singleton. One of the two parts lies opposite both the other and the singleton.
+
+Use $[m]=\{1,\ldots,m\}$. Write $V=\Aff(\R^3,\R)$. A system realizing a four-partition consists of six functions $L_{ij}\in V$, $i<j$, with $L_{ji}=-L_{ij}$ and
+\begin{equation}\label{strict}
+ p\in P_i\quad\Longrightarrow\quad L_{ij}(p)>0\quad(j\ne i).
+\end{equation}
+Existence is equivalent to crossing-freeness. Comparisons between labels other than the owner of $p$ need not be consistent at $p$. For $\{i,j,k,\ell\}=[4]$ set
+\[
+ F=L_{ij},\qquad \N_{ij}=(L_{ik},L_{i\ell},L_{kj},L_{\ell j})=(g_1,g_2,g_3,g_4).
+\]
+
+\begin{lemma}[Replacement]\label{switch}
+Let $U,W$ be positive linear combinations on disjoint nonempty subsets of the four positions of $\N_{ij}$, with $U\ne0$. Suppose either
+\[
+ \text{(i)}\quad F=U-W\qquad\text{or}\qquad \text{(ii)}\quad U=W .
+\]
+In (ii) no expression for $F$ is required. After an arbitrarily small common invertible linear change of the functions, keep the other five transformed functions fixed. One sweep on $P_i\cup P_j$ suffices to replace the transformed $F$ by the transformed $U$, or to reach a singleton sooner. An initial singleton permits stopping at step zero. Each point moves at most once, so the cost is at most $|P_i|+|P_j|$.
+\end{lemma}
+\begin{proof}
+Choose $\lambda\in V^*$ with $\lambda(U)=1$. The operator $T(H)=H+\eta\lambda(H)\mathbf1$ is invertible for small $\eta$, preserves \eqref{strict}, and sends $U$ to $U+\eta$. Avoid the finitely many forbidden values $-U(p)$. Apply $T$ to all functions, including auxiliary ones, and retain notation. This preserves linear identities and independence.
+
+At $p\in P_i$ we have $g_1,g_2>0$. If $U(p)<0$, then $W(p)<0$ in either case. Each sum needs a negative term. Disjoint supports force both $g_3,g_4<0$, precisely the other comparisons needed for membership in $P_j$. Conversely, at $p\in P_j$ we have $g_3,g_4<0$. If $U(p)>0$, then $W(p)>0$, forcing $g_1,g_2>0$.
+
+Apply Lemma~\ref{sweep} from $F$ to $U$. Its temporary perturbation orders the events and is undone at the end. The endpoint test just proved handles the other five comparisons at every stage, since each moving point changes sides only once. Stop upon reaching a singleton, before an empty part can arise. A change of functions alone costs no graph edge.
+\end{proof}
+\section{A short path for four parts}\label{four}
+Call a system \emph{generic} if any four of its six functions are linearly independent. Every realization admits an arbitrarily close generic one. The inequalities \eqref{strict} are open in $V^6$, and each excluded determinant is a nonzero polynomial. We work in the full function space even when $S$ lies in a plane or a line. Write $\nu_{ij}$ for the number of positive coefficients of $L_{ij}$ in the basis $\N_{ij}$. All coefficients are nonzero. Reversing the edge negates both sides and permutes the basis, and rescaling individual unordered pairs by positive numbers preserves signs.
+
+For use in this section put
+\begin{equation}\label{letters}
+ (x,y,a,b,c,d')=(L_{12},L_{34},L_{13},L_{14},L_{32},L_{42}).
+\end{equation}
+We write $d'$ to distinguish this function from the ambient dimension.
+\begin{lemma}\label{mixed}
+Some pair has $\nu_{ij}\in\{1,2,3\}$.
+\end{lemma}
+\begin{proof}
+If neither $x$ nor $y$ has mixed coefficients, normalize by positive rescaling to
+\begin{equation}\label{norm}
+ x=\varepsilon(a+b+c+d'),\qquad y=Aa+Bb+Cc+Hd',\qquad \varepsilon=\pm1.
+\end{equation}
+The four coordinates of $y$ are nonzero and distinct. Two equal coordinates would allow two terms to be eliminated by subtracting a multiple of $x$, contrary to genericity. The neighbor basis is $\N_{34}=(-a,c,b,-d')$. In the reordered neighbor basis $(-a,b,c,-d')$ the coefficients $(-A,B,C,-H)$ have the same sign. Thus $H-B$ and $C-H$ have opposite signs. In
+\[
+ (A-H)a=-\varepsilon Hx+(H-B)b+(C-H)(-c)-(-y)
+\]
+the displayed basis consists of the neighbors of $a$, proving the claim.
+\end{proof}
+
+\begin{lemma}\label{triangle}
+For a system realizing a crossing-free four-partition, stop as soon as a singleton occurs, including at the start. If $L_{12}=L_{13}-L_{23}$, at most two replacements and one round of transfers into a single part suffice to reach \eqref{easy}.
+\end{lemma}
+\begin{proof}
+First suppose the owner of every point uniquely maximizes four affine scores $A_1,\ldots,A_4$. Perturb $A_1$ slightly without changing the winners to make the gaps $A_i(p)-A_1(p)$, $p\in P_i$, $i\ne1$, pairwise distinct. Each tie excludes a proper affine hyperplane. Raise $A_1$ by a constant increasing from zero. The other scores keep their order. At successive events move the overtaken points into $P_1$, stopping at the first singleton. Between events score differences strictly separate the parts.
+
+For the given triangle write $L_{ij}=A_i-A_j$ on $[3]$ with $A_3=0$, and set $B_i=L_{i4}$. Perturb the five functions $A_1,A_2,B_1,B_2,B_3$ independently, always defining the triangle by differences and retaining \eqref{strict}. We may assume that every four are independent and that the unique relation up to scale, written as
+\[
+ \sum_{i=1}^3(u_iB_i+v_iA_i)=0,\qquad \sum_i v_i=0,
+\]
+has $u_iv_i\ne0$ for each $i$. Indeed, taking the first four as a basis and the fifth as their sum makes every maximal minor and the extra signed cofactor sum for $v_1+v_2$ nonzero. These polynomial conditions are therefore dense. The zero sum allows a common translation of the three scores and any relabeling. For $\{i,j,k\}=[3]$,
+\begin{equation}\label{triangleform}
+ B_i=\frac{v_j}{u_i}L_{ij}+\frac{v_k}{u_i}L_{ik}
+       -\frac{u_j}{u_i}B_j-\frac{u_k}{u_i}B_k.
+\end{equation}
+The two differences form a basis of the original score plane. Together with $B_j,B_k$ they form a basis of $V$.
+
+A single positive term in \eqref{triangleform} suffices. Replacing by it gives two separators proportional with positive ratio when directed from their common label, which implies \eqref{easy}. If the $u_i$ have the same sign, make them positive and choose $v_j,v_k$ of opposite signs. This gives one positive term.
+
+Otherwise let $u_1,u_2>0>u_3$ after relabeling and a possible change of overall sign. If $v_3<0$ and exactly one of $v_1,v_2$ is positive, use its index as $i$ to obtain only $B_3$ as a positive term. If both are positive, the positive terms for $B_3$ involve $B_1,B_2$. Replace and rescale to $B_3=B_1+B_2$. Now replace $B_1=B_3-B_2$ by $B_3$ to reach \eqref{easy}.
+
+If $v_3>0$, take $j\in\{1,2\}$ with $v_j<0$ and let $i$ be the other index. Replace $B_i$ by $\alpha L_{i3}+\beta B_3$, where $\alpha=v_3/u_i>0$ and $\beta=-u_3/u_i>0$. Then
+\[
+ L_{ji}+\alpha^{-1}B_i=L_{j3}+(\beta/\alpha)B_3.
+\]
+The two supports are disjoint in $\N_{j4}$. The common value is nonzero since $L_{j3},B_3$ remain independent. Apply Lemma~\ref{switch}(ii) to set $B_j$ equal to this value. At both replacements the common operator acts on the auxiliary scores as well. With $A_4=A_3-(\beta/\alpha)B_3$ we have
+\[
+ B_i=\alpha(A_i-A_4),\quad B_j=A_j-A_4,\quad B_3=(\alpha/\beta)(A_3-A_4).
+\]
+Thus the four scores realize the partition. Apply the initial observation.
+\end{proof}
+
+\begin{proposition}\label{reach}
+Let $D=n-4$. Any crossing-free four-partition in $\R^3$ can reach \eqref{easy} in at most $4D$ transfers.
+\end{proposition}
+\begin{proof}
+Stop at any singleton, including one already present. Otherwise each replacement costs at most $D$ moves because the two untouched parts each contain at least two points. Raising one score costs at most $D$ moves since all other parts retain at least one point.
+
+Choose a mixed expansion by Lemma~\ref{mixed}. Apply Lemma~\ref{switch}(i) with the positive terms as $U$ and the negated negative terms as $W$. A single positive term gives \eqref{easy}. For two terms, exchange the two intermediate labels or reverse the main pair and rescale positively. The two operations permute positions by $(12)(34)$ and $(13)(24)$, respectively, with a common sign reversal in the latter case. In the notation \eqref{letters}, the three possible outcomes are
+\[
+ x=a+b,\qquad x=a+d',\qquad x=a+c .
+\]
+In the first case replace $a=x-b$ by $x$. In the second, $a=x+L_{24}$ supplies disjoint equal positive sums in $\N_{14}$, so replace $b$ by $a$ using Lemma~\ref{switch}(ii). Both give \eqref{easy}. The third case is Lemma~\ref{triangle}.
+
+For three positive terms arrange the original expansion as $x=a+b+c-d'$. This is possible since the label operations above act transitively on the four positions. Replacing $x$ by $x'=a+b+c=x+d'$ can only move points from $P_1$ to $P_2$, as both $x$ and $d'$ are negative on $P_2$. Next use
+\[
+ a=(x'+L_{23})-b,\qquad a'=x'+L_{23}=a+b
+\]
+to replace $a$ by $a'$. The sum is nonzero and positive on the current $P_1$, so only transfers from $P_3$ to $P_1$ are possible. The two sweeps together cost at most the initial $|P_1|+|P_3|\le D$. Now $x'=a'-L_{23}$, and Lemma~\ref{triangle} costs at most $3D$ more.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{diamth}]
+From \eqref{easy} choose an injective affine function $h$ nonzero on $S$, positive on $P_i$ and negative on $P_j,P_k$. If the fourth part meets both sides, move its positive points to $P_i$ by Lemma~\ref{mix}. Let $t$ be the number moved, zero if there was no mixed part. The negative side has two or three parts. Isolate the global minimum $p$ of $h$ in its current part $A$ by Lemma~\ref{isolate} on that side. Since $P_i$ now has at least $1+t$ points and two further parts are nonempty, $t+|A|-1\le D$.
+
+Starting at both endpoints of the desired path, we have thus spent at most $5D$ at each end to isolate exposed points $p,q$. If $p\ne q$, keep the existing singleton at each end and isolate the other point among the three remaining parts. If $p=q$, choose the same exposed point of $S\setminus\{p\}$ at both ends. Either operation costs at most $D$ per end. Each fixed singleton is strictly separated from the convex hull of the common remainder $R$.
+
+The two resulting bipartitions of $R$ have a $2\times2$ intersection table with no empty row or column. One diagonal has both cells nonempty, since an empty cell on each diagonal would give an empty row or column. Orient the two cuts correspondingly and sweep, keeping at least one point on each side throughout. The cost is at most $|R|-2=D$. Concatenation costs at most $2(4D+D+D)+D=13D$.
+
+For the lower bound, compare four consecutive blocks of sizes differing by at most one in an injective affine order with the partition isolating its first three points. Both are crossing-free. The largest part has size at most $\lceil n/4\rceil$ initially and $n-3$ finally, and changes by at most one per step.
+\end{proof}
+
+\subsection*{Four scores and clustering transformations}
+We use the affine description of power diagrams \cite{Aur}. For the connection with optimal partitions and least-squares assignments see \cite{BHR,AHA}.
+For affine scores $A_i(x)=a_i\cdot x+b_i$, put $c_i=a_i/2$ and $w_i=\|c_i\|^2+b_i$. Then
+\[
+ \|x-c_i\|^2-w_i=\|x\|^2-A_i(x).
+\]
+Thus the unique winners in Lemma~\ref{triangle} give a strict power diagram assignment. This is one branch of the reduction. The initial six pairwise separators need not be differences of four scores, even after choosing new separators for the same partition.
+
+Borgwardt \cite[Lemma~2.20]{B10} already exhibits a strictly separable clustering whose gravity vector lies in the relative interior of its gravity polytope. Here is an explicit obstruction for four parts in $\R^3$, even allowing ties. With cyclic indices modulo four and set addition, let
+\[
+ r_1=e_1,\quad r_2=e_2,\quad r_3=e_3,\quad r_4=-e_1-e_2-e_3,\qquad
+ P_i=\{2r_i,r_{i+1}\}+\tfrac1{10}\{r_1,r_2,r_3,r_4\}.
+\]
+The centers $2r_i,r_{i+1}$ lie in the interior of $\co P_i$ since the origin is interior to the tetrahedron of the $r_j$. A linear functional with values $(1,3,0,-4)$ on $(r_i,r_{i+1},r_{i+2},r_{i-1})$ exists since the sole relation up to scale is $\sum_j r_j=0$. Its values at the centers of $P_i$ are $2,3$ and at those of $P_{i-1}$ are $-8,1$. The offsets change these values by at most $2/5$, so the level $3/2$ strictly separates the parts. For $P_i,P_{i+2}$ use $(1,1,-1,-1)$ and level zero.
+
+Suppose each sample in $P_i$ weakly maximizes its own score among the four. Then $F_i=A_i-A_{i-1}$ is nonnegative on $\co P_i$ and nonpositive on $\co P_{i-1}$. Hence
+\[
+ F_i(0)=2F_i(r_i)-F_i(2r_i)\le0.
+\]
+The left sides sum to zero, so $F_i(2r_i)=0$ for every $i$. A nonnegative affine function vanishing at an interior point of the hull vanishes identically. Thus all scores coincide. Strict separation and containment of the fixed centers in the respective interiors persist under small perturbations, so one may impose general position. Lifting $x$ to $(x,1)$ gives the same obstruction for linear scores in $\R^4$ with generic center zero, since restriction recovers affine scores and no two lifted points are proportional.
+
+For comparison, Theorem~1 of \cite{BHZ} (here and for \cite{BV} we use the arXiv numbering) starts from two constrained least-squares assignments to specified sites. For fixed sizes this minimizes total squared distance, equivalently maximizing the sum of assigned site dot products. By transportation duality, the cluster prices subtracted from these dot products give affine scores with the assigned labels among the maximizers \cite[Proposition~1 and Definition~3]{BHZ}. Our example therefore excludes any such representation with distinct sites.
+
+There is also a difference in moves. A sequential or cyclic exchange in \cite{BHZ} can move several samples along a path or cycle of clusters. Equal endpoint size vectors even force all intermediate sizes to stay fixed, whereas one transfer changes two sizes. The circuit diameter bound of \cite[Theorem~4]{BV} counts circuit steps. Neither result supplies the single-point paths or the bound in Theorem~\ref{diamth}. Finally, radiality in \cite[discussion following Proposition~2]{BHZ} refers to optimization over a bounded-shape partition polytope. Our fixed-center condition requires separators through $p$, which is why the constant shift in Lemma~\ref{triangle} cannot be used directly there.
+
+\section{A sign restriction in a four-dimensional function space}\label{structure}
+The dimension here is that of the space of affine functions on $\R^3$. The main theorems do not use this section. It concerns six vectors $L_{ij}$, $1\le i<j\le4$, in a four-dimensional real space. Extend them by $L_{ji}=-L_{ij}$. For the complementary labels $k,\ell$, count the positive coefficients of $L_{ij}$ in the ordered basis $(L_{ik},L_{i\ell},L_{kj},L_{\ell j})$ and denote the count by $\nu_{ij}$. No point set is required.
+\begin{theorem}\label{sign}
+Suppose every four of the six vectors are independent. If no $\nu_{ij}$ is $1$ or $2$, then every $\nu_{ij}$ is $3$.
+\end{theorem}
+\begin{proof}
+If a pair has count zero or four, name it $12$ and normalize as in \eqref{norm}. The coordinates $A,B,C,H$ are nonzero and distinct by the same minor argument. The permutation $(12)(34)$ sends $(x,y)$ to $(-x,-y)$ and $(a,b,c,d')$ to $(-d',-c,-b,-a)$. We may therefore assume $A>H$. Eliminating $d',c,b,a$ respectively gives the following rows. Divide the entire numerator by the indicated denominator. The neighbor bases may be reordered as shown.
+\[
+\renewcommand{\arraystretch}{1.21}
+\begin{array}{c|c|c|c}
+ &\text{basis}&\text{numerator}&\text{denominator}\\\hline
+a&(x,b,-c,-y)&(-\varepsilon H,H-B,C-H,-1)&A-H\\
+b&(x,a,-d',y)&(-\varepsilon C,C-A,H-C,1)&B-C\\
+c&(x,-a,d',y)&(-\varepsilon B,A-B,B-H,1)&C-B\\
+d'&(x,-b,c,-y)&(-\varepsilon A,B-A,A-C,-1)&H-A
+\end{array}
+\]
+The last three coordinates in a row cannot contain exactly one positive entry. The first row forces $H$ strictly between $B,C$.
+
+If $B>C$, then $C<H<B$. The row for $c$ has negative denominator and $B-H,1>0$, forcing $A>B$. For $C<H<B<A$ the last three coordinates have positive counts $0,2,0,2$. The first coordinates must have signs $-,+,-,+$. Thus $\varepsilon H>0$ but $\varepsilon C,\varepsilon B<0$, impossible.
+
+If $B<C$, then $B<H<C$. The row for $b$ has negative denominator and $H-C<0$, forcing $C-A<0$. For $B<H<C<A$ the four last-three counts are all two. Every first coordinate must be positive. Thus $\varepsilon H,\varepsilon B<0$ and $\varepsilon A,\varepsilon C>0$. Now $(-A,B,C,-H)$ gives exactly two positive coordinates for $y$, again impossible.
+\end{proof}
+
+\subsection*{A component argument}
+\begin{corollary}\label{compexit}
+For every finite $S\subset\R^3$, each component of $G_4(S)$ contains a vertex satisfying \eqref{easy}.
+\end{corollary}
+\begin{proof}
+We give a second, nonquantitative argument. For a four-partition $\PP$, maximize $\nu_{ij}$ over all pairs and all generic realizations to obtain $\Phi(\PP)$. Relabeling permutes the counts. The possible values are integers from zero to four, so the maximum exists even though the realization set is open. If a component contained no vertex satisfying \eqref{easy}, the one- and two-term cases of Proposition~\ref{reach} and Lemma~\ref{triangle} would exclude those counts throughout. By Theorem~\ref{sign}, the component maximum would be three. Write one expansion as $U-W$, with three positive terms. Replace it by $U$. Stopping at a singleton is excluded. The new partition $\PP'$ remains in the same component, where Theorem~\ref{sign} also excludes counts zero and four. Choose
+\[
+ 0<\delta<\min_{p\in P_i'\cup P_j'}\frac{|U(p)|}{1+|W(p)|}.
+\]
+Replacing $U$ by $U+\delta W$ preserves the partition and gives four positive coordinates in the unchanged neighbor basis. Invertibility and positivity of the coordinates persist under a further generic perturbation. Hence $\Phi(\PP')=4$, a contradiction. This also works when the sweep has length zero. A change in one chosen realization's count alone would not establish a change in $\Phi$.
+\end{proof}
+\subsection*{The exceptional sign pattern is attainable}
+In coordinates $(X,Y,Z)$ take $a=X+1,b=X,c=Y,d'=Z$, $x=a+b+c-d'$ and $y=a+4b+3c-2d'$. The following sets give a strict realization.
+\[
+\begin{array}{c|l}
+ 1&(1,-4,-2),(1,0,0),(1,-1,0)\\
+ 2&(-1,-1,-1),(-2,-1,-1)\\
+ 3&(-2,2,-2),(-2,4,0)\\
+ 4&(-1,0,1),(-1,-2,2)
+\end{array}
+\]
+In lexicographic edge order, using the two remaining indices in increasing order in $\N_{ij}$, the six rows are
+\[
+\begin{pmatrix}
+1&1&1&-1\\ 2&2&-1&1\\ -3&2&1&1\\
+4&2&3&-1\\ 1&2&-3&1\\ -1&3&4&2
+\end{pmatrix}.
+\]
+The plane $X=0$ already separates the first part from the others. Keeping the other five forms, $\widetilde x=a+b+(c+d')/10$ also realizes the same partition. The corresponding ratios of the coordinates of $y$ to those of $\widetilde x$ are $1,4,30,-20$, nonzero and distinct, so every four forms are independent. Hence $\Phi=4$ already. This example distinguishes a realization with six threes from a partition with maximum three.
+\section{Contact simplices and four parts in dimension four}\label{contacts}
+Let the ambient dimension be $m$. Moving $p\in P_i$ from a nonsingleton to $P_\ell$ is blocked precisely when
+\[
+ \co(P_\ell\cup\{p\})\cap\co(P_b\setminus\{p\})\ne\varnothing
+ \quad\text{for some }b\ne\ell.
+\]
+Only the receiving hull grows. In particular a witness with $b=i$ must survive deletion of $p$. For each ordered pair of distinct labels let $L_{ij}=-L_{ji}$ be nonconstant affine functions. In $L_{ij}=0$ choose simplices $E^0_{ij},E^0_{ji}$ of positive complementary dimensions whose direction spaces span that hyperplane and whose relative interiors meet. The first subscript denotes the owner. Require that each vertex $p^0$ of $E^0_{ij}$ satisfy
+\begin{equation}\label{elig}
+ L_{is}(p^0)>0\quad(s\notin\{i,j\}),\qquad
+ L_{rj}(p^0)>0\quad\text{for some }r\notin\{i,j\}.
+\end{equation}
+\begin{lemma}\label{frame}
+For $k\ge3$, assume the above contact simplices satisfy \eqref{elig} and $\dim E^0_{ij}+\dim E^0_{ji}=m-1$ with both dimensions positive. They give a stable isolated $k$-partition on $\binom{k}{2}(m+1)$ points. Stability means that every sufficiently small perturbation preserves both crossing-freeness and isolation. The same conclusion holds with any larger number of points. The points may be chosen in general position with integer coordinates.
+\end{lemma}
+\begin{proof}
+Translate $E^0_{ij}$ normally to $E_{ij}$ in $L_{ij}=\delta$ for a common small $\delta>0$. Retain one choice of $r$ for each vertex. All inequalities in \eqref{elig} still hold with right side $\delta$. Parts are strictly separated, and simplices belonging to the same part have distinct vertices since they are tight for different inequalities.
+
+Move a vertex $p$ of $E_{ij}$ to part $\ell$. Use blocker $b=i$ when $\ell\ne j$ and $b=r$ when $\ell=j$. In both cases $E_{b\ell}$ survives deletion of $p$, and $L_{b\ell}(p)$ tends to a strictly positive number. The section of $\co(\{p\}\cup E_{\ell b})$ by $L_{b\ell}=\delta$ is
+\[
+ (1-\lambda)E_{\ell b}+\lambda p,\qquad
+ \lambda=\frac{2\delta}{L_{b\ell}(p)+\delta}\longrightarrow0 .
+\]
+After translation back, the section and $E_{b\ell}$ tend to the complementary simplices in the common hyperplane. Their intersection persists in both relative interiors by invertibility of the linear system for the intersection parameters. Since $0<\lambda<1$, the joined simplex meets the blocker transversely in the ambient space, with all barycentric coordinates positive. These properties and strict separation persist in an open neighborhood. Finitely many moves allow a common choice of $\delta$.
+
+For extra points, place copies at a vertex of their intended part before perturbing. For a transfer of a copy use the original witness for that vertex, which already avoided the moved vertex on the blocking side. Old witnesses remain available as well. In the resulting open set avoid all affine dependence determinants, take rational points and clear denominators by a common dilation. A partition into consecutive intervals of an injective affine order with $k-1$ singletons gives a different vertex.
+\end{proof}
+
+\begin{lemma}\label{thicken}
+Data in dimension $m$ give such data in every dimension $d\ge m$.
+\end{lemma}
+\begin{proof}
+Extend the forms by ignoring the extra coordinates. For each unordered pair replace one vertex of one simplex by $d-m+1$ points over it, forming a simplex in the new directions with barycenter zero there. This adds $d-m$ independent directions and splits a positive barycentric weight into equal positive weights. The other simplex stays at height zero. All strict inequalities persist.
+\end{proof}
+
+\subsection*{Six coordinate functions in an affine four-space}
+\begin{proposition}\label{basefour}
+There exist contact simplices satisfying Lemma~\ref{frame} for $m=k=4$.
+\end{proposition}
+\begin{proof}
+Index the six coordinates of $q$ in order $12,13,14,23,24,34$, and set $q_{ji}=-q_{ij}$. Write $c=(-1,-1,-1,1,1,1)$ and let $t_e$ be the position of $e$ in this list, from $1$ to $6$. Use
+\[
+ \sum_e c_e q_e=0,\qquad \sum_e t_e c_e q_e=1,\qquad L_{ij}=q_{ij}.
+\]
+These independent equations define an affine four-space. On $q_{ij}=0$ for $i<j$, write $k<\ell$ for the two remaining indices and put $r=(q_{ik},q_{i\ell},q_{jk},q_{j\ell})$. Eliminate $q_{k\ell}$ by the first equation. The second becomes $h\cdot r=1$, where the rows below follow the six-pair order.
+\begin{equation}\label{hrows}
+\begin{pmatrix}
+4&3&-2&-1\\4&2&1&1\\3&2&-1&-2\\-2&2&-1&3\\-1&2&1&-4\\1&-3&2&-4
+\end{pmatrix}.
+\end{equation}
+Indeed the coefficient of $q_{uv}$ in this order is $(t_e-t_{k\ell})c_e$ times the orientation sign of $uv$, with $e$ its unordered pair. Each row has at least two positive entries.
+
+Take $w_s=1/h_s$ for $h_s>0$ and $w_s=-1/(20h_s)$ otherwise. Define
+\[
+ u=\tfrac65(0,0,w_3,-w_4),\qquad v=\tfrac65(w_1,-w_2,0,0).
+\]
+Normalize each of $w\pm u,w\pm v$ by dividing by its scalar product with $h$. The denominators are positive since $h\cdot w\ge19/10$ and $|h\cdot u|,|h\cdot v|\le63/50$. The two segments joining the normalized opposite endpoints cross in their relative interiors at $w/(h\cdot w)$. Their directions are independent since $w,u,v$ are independent. Give the first segment to $i$ and the second to $j$. The first has both first coordinates positive at each endpoint and one of the last two negative. The second has the reverse property. For owner $i$ the negative entry gives $q_{kj}>0$ or $q_{\ell j}>0$, and for owner $j$ it gives $q_{ki}>0$ or $q_{\ell i}>0$. This proves \eqref{elig}.
+
+In the three-flat $h\cdot r=1$, split one endpoint of the second segment into two nearby points on opposite sides of the plane of the crossing segments, with their midpoint the old endpoint. Choose the displacement small enough to preserve all strict inequalities in \eqref{elig} at both new points. For the existential inequality keep the same witnessing index as at the old endpoint. The resulting triangle and the first segment are complementary and meet in their relative interiors. This establishes the $k=4$ row of Theorem~\ref{size} by Lemmas~\ref{frame} and \ref{thicken}.
+\end{proof}
+\section{Five parts in three dimensions}\label{construct}
+Use labels $0,1,2,3,4$. Work in $H=\{x\in\R^4:\sum_{a=1}^4 x_a=1\}$ with the induced Euclidean metric. Projection onto the first three coordinates is an affine isomorphism onto $\R^3$. Set $F_0=0$ and $F_i=-x_i$ for $1\le i\le4$. For each pair we use the perturbed difference
+\begin{equation}\label{forms}
+ L_{ij}=F_i-F_j+\varepsilon d_{ij},\qquad
+ d_{ji}=-d_{ij},\quad d_{0i}=0,
+\end{equation}
+where
+\begin{equation}\label{d}
+\begin{array}{ll}
+ d_{12}=x_3-x_4, & d_{23}=x_1-x_4-4(x_2+x_3),\\
+ d_{13}=x_2-x_4, & d_{24}=x_1-x_3+4(x_2+x_4),\\
+ d_{14}=x_2-x_3, & d_{34}=-x_1+x_2+4(x_3+x_4).
+\end{array}
+\end{equation}
+All $L_{ij}$ are nonconstant for sufficiently small $\varepsilon>0$. The cyclic sum
+\[
+ C_{ijk}=d_{ij}+d_{jk}+d_{ki}
+ \quad\text{satisfies}\quad L_{ij}+L_{jk}+L_{ki}=\varepsilon C_{ijk}.
+\]
+A change of sign of $C_{ijk}$ along a triple line will give the second inequality of \eqref{elig} for both orders of a pair.
+
+\begin{lemma}\label{marks}
+For each triple of distinct indices $i,j,k$, the line $F_i=F_j=F_k$ in $H$ contains two points at which the common value exceeds both remaining values and $C_{ijk}$ has opposite signs.
+\end{lemma}
+\begin{proof}
+The cyclic sum is alternating, so take the indices in increasing order. For a triple $0ij$, set $x_i=x_j=0$ and use $(1/4,3/4)$ and $(3/4,1/4)$ for the remaining coordinates. The common maximum is zero and $C_{0ij}=d_{ij}$ is the difference of the other coordinates up to sign.
+
+For $i,j,k>0$, set $x_i=x_j=x_k=-t$ and the remaining coordinate equal to $1+3t$. The common value $t$ exceeds $0$ and $-1-3t$ for $t>0$. Substitution in \eqref{d} gives the following values, each evaluated on its own triple line.
+\[
+\begin{array}{c|rrrr}
+ ijk&123&124&134&234\\ \hline
+ C_{ijk}&4t-1&1-4t&1-4t&4t-1
+\end{array}
+\]
+Taking $t=1/8,3/8$ gives the two signs in each case.
+\end{proof}
+
+\begin{lemma}\label{choose}
+For every sufficiently small $\varepsilon>0$, the functions \eqref{forms} admit segments satisfying the hypotheses of Lemma~\ref{frame}.
+\end{lemma}
+
+\begin{proof}
+Fix a pair $i,j$. In the plane $F_i=F_j$, mark the two points of Lemma~\ref{marks} for each of the three other indices $k$. Each designated pair is an exposed edge of the convex hull of the six marks. Its line is $F_i=F_j=F_k$, and at the four other marks $F_i=F_j>F_k$. Thus the marks are distinct extreme points. No three are collinear, and the two marks of each designated pair are consecutive on a convex hexagon.
+
+For each mark $u$ associated with $k$, choose a nearby point $u_\varepsilon$ satisfying
+\begin{equation}\label{move}
+ L_{ij}=0,\qquad L_{ik}+L_{jk}=0.
+\end{equation}
+At $\varepsilon=0$ these constraints are independent on $H$. Indeed, a linear combination of $F_i-F_j$ and $F_i+F_j-2F_k$ constant on $H$ would have four equal coefficients. At least one coordinate is absent, so all coefficients vanish, forcing the combination to be trivial. A fixed plane in $H$ through $u$ transverse to the original triple line gives a third equation. The resulting nonsingular system yields a unique continuous choice near $u$. A mark used in more than one pair plane is continued separately in each plane. For small $\varepsilon$ the moving plane projects isomorphically onto the original one. The oriented areas of the projected triples vary continuously from nonzero values, so the cyclic order persists.
+
+At $u_\varepsilon$, equations \eqref{move} give
+\[
+  2L_{jk}=\varepsilon C_{ijk}=-2L_{ik}.
+\]
+By continuity, the two values of $C_{ijk}$ on the designated pair still have opposite signs. Give a mark color $i$ if $L_{ik}>0$, and color $j$ otherwise. A mark of color $i$ satisfies $L_{kj}=-L_{jk}>0$. It also has $L_{is}>0$ for the two indices outside $\{i,j,k\}$ by the original strict inequalities. This proves \eqref{elig} for color $i$, and exchanging $i,j$ proves it for color $j$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1.13cm,y=1.02cm,font=\small,line cap=round,line join=round]
+  \foreach \s in {0,6}{
+    \begin{scope}[shift={(\s,0)}]
+      \coordinate (A) at (.7,0);
+      \coordinate (B) at (3.3,0);
+      \coordinate (C) at (4,1.2);
+      \coordinate (D) at (3.1,2.35);
+      \coordinate (E) at (.9,2.35);
+      \coordinate (F) at (0,1.2);
+      \ifnum\s=0
+        \draw[gray,fill=gray!6] (A)--(B)--(C)--(D)--(E)--(F)--cycle;
+        \draw[very thick] (A)--(B) node[midway,below] {$k_1$}
+            (C)--(D) node[midway,above right] {$k_2$}
+            (E)--(F) node[midway,above left] {$k_3$};
+        \fill (D) circle (2.1pt) node[above] {$i$};
+        \draw[thick,fill=white] (C) circle (2.2pt) node[right] {$j$};
+      \else
+        \draw[gray,fill=gray!6] (A)--(B)--(E)--(F)--cycle;
+        \draw[very thick] (A)--(E);
+        \node at (1.32,1.43) {$E^0_{ij}$};
+        \draw[cut,very thick] (B)--(F);
+        \node[cut] at (1.64,.27) {$E^0_{ji}$};
+      \fi
+      \fill (A) circle (2.1pt) node[below] {$i$};
+      \fill (E) circle (2.1pt) node[above] {$i$};
+      \draw[thick,fill=white] (B) circle (2.2pt) node[below] {$j$};
+      \draw[thick,fill=white] (F) circle (2.2pt) node[left] {$j$};
+    \end{scope}
+  }
+\end{tikzpicture}
+\caption{Only the three bold edges on the left are required to be bichromatic. The pairs indexed by $k_1$ and $k_3$ have the same cyclic order of colors. Retaining them gives the two diagonals on the right.}\label{fighex}
+\end{figure}
+
+Read the three designated pairs in one cyclic direction. Each reads $ij$ or $ji$, so two have the same order. Retain their four marks. They alternate in color, and joining equal colors gives two transversely crossing diagonals $E^0_{ij},E^0_{ji}$ (Figure~\ref{fighex}). All conditions used for the ten planes hold for a common sufficiently small positive $\varepsilon$ by finiteness.
+\end{proof}
+
+Fix $\varepsilon$ before choosing the translation distance $\delta$, since the positive margins can tend to zero with $\varepsilon$. Lemmas~\ref{frame} and \ref{thicken} now give $10(d+1)$ vertices in every $d\ge3$ and all larger sizes. This proves the second row of Theorem~\ref{size}.
+
+For a concrete check before the final perturbation, \prg{geometry\_five.py} uses $\varepsilon=10^{-3}$ and $\delta=10^{-7}$.
+\section{Point counts and disconnected graphs of positive minimum degree}\label{many}
+\subsection{Simplices over skew lines}
+We use the surrounded lines of \cite[Lemmas 4.2--4.5]{GMOT}. A family of pairwise skew lines in $\R^3$ is surrounded if every open half-plane bounded by any one of the lines meets another line. For completeness, we give a rational variant of their six-line arrangement.
+\[
+\begin{array}{c|c}
+\text{base point}&\text{direction}\\\hline
+(\pm1,0,0)&(0,1,\pm2)\\
+(0,0,\pm1)&(1,\pm2,0)\\
+(0,\pm1,0)&(\pm2,0,1)
+\end{array}
+\]
+Signs within each row agree. Cyclic coordinate permutations and diagonal sign changes of determinant one act transitively. For the first positive line project along it by $(X,Y,Z)\mapsto(X-1,2Y-Z)$. Its opposite maps to a line missing the origin, as do the four lines in the last two rows. The latter have equations $N\cdot z=3$ with $N=(-4,\pm1),(1,\pm2)$. All five images are lines missing the origin, proving skewness, and every nonzero ray has positive scalar product with some such $N$. This proves the half-plane property. A sufficiently close skew copy of any one line may be added. Indeed the strict covering of the unit circle by the positive scalar products persists by compactness, and skew copies arbitrarily close exist by a small change of direction followed by a small translation. All old lines remain surrounded.
+
+Let $\ell_i=c_i+\R u_i$ be $k$ such lines. Put $m=d-3$. Choose $r_1=\lfloor m/2\rfloor$ and $r_i=\lceil m/2\rceil$ for $i>1$. Take $r_i$-dimensional subspaces $W_i\subset\R^m$ with $W_j+W_b=\R^m$ for all distinct $j,b$. For instance, take disjoint lists of $r_i$ columns $(1,t,\ldots,t^{m-1})$ with all parameters distinct and use the Vandermonde determinant. For $m=0$ use the zero space.
+
+In $\R\times W_i$ choose a simplex of dimension $1+r_i$ with the origin in its interior and no vertex $(\tau,z)$ with $\tau=0$. A centered simplex followed by a generic rotation suffices. Map its vertices to part $i$ by
+\[
+ (\tau,z)\longmapsto(c_i+L\tau u_i,z)\in\R^3\times\R^m.
+\]
+Projection onto the first factor separates the parts in the sense that their projected hulls are disjoint.
+
+\begin{proof}[Proof of the last row of Theorem~\ref{size}]
+Fix a vertex $p=(c_i+L\tau u_i,z)$ and a target $j$. The open half-plane with boundary $\ell_j$ in direction $\tau u_i$ meets some $\ell_b$. It cannot meet $\ell_i$ since $\ell_i,\ell_j$ are skew. Thus
+\[
+ c_j+s_0u_j+\lambda_0\tau u_i=c_b+t_0u_b,\qquad \lambda_0>0.
+\]
+The three directions here are independent. Otherwise $\ell_b$ would lie in the plane containing $\ell_j$. For large $L$ solve
+\[
+ c_j+s u_j+\lambda\bigl(\tau u_i+(c_i-c_j)/L\bigr)=c_b+t u_b.
+\]
+The solution tends to $(s_0,\lambda_0,t_0)$ in the corresponding variables. Set $\alpha=\lambda/L\in(0,1)$. Choose $z_j\in W_j,z_b\in W_b$ tending to zero such that
+$(1-\alpha)z_j+\alpha z=z_b$. This follows by applying a fixed right inverse of the difference map to $-\alpha z$ and dividing the first component by $1-\alpha$.
+
+The template points $(s/((1-\alpha)L),z_j)$ and $(t/L,z_b)$ approach zero, hence lie in the relative interiors of their simplices. Their images $q_j,q_b$ satisfy $(1-\alpha)q_j+\alpha p=q_b$. The directions of the two hulls in this intersection span $\R^d$ together, by the independent projected directions and $W_j+W_b=\R^m$. The intersection is stable. Indeed the barycentric equations have a strictly positive solution and full row rank, so a fixed nonsingular subsystem can be solved after a small perturbation with the other coefficients held fixed. No witness uses the source. Choose a common $L$ and perturb as in Lemma~\ref{frame}, including extra copies if needed. The number of original vertices is $\sum_i(2+r_i)$, as asserted.
+\end{proof}
+For $m\ge1$, $2+\lceil m/2\rceil<2^{m+1}$, giving the strict saving compared with doubling. This completes Theorem~\ref{size}. For the ordinary row of Theorem~\ref{threshold}, combine it with Theorem~\ref{diamth}, Lemma~\ref{isolate} and the planar connectivity theorem of \cite{GMOT}. Proposition~\ref{planeproof} below gives an alternative proof.
+
+\subsection{Adjoining a point off the affine hull}
+\begin{theorem}\label{apex}
+If $S$ has an isolated $k$-partition $\PP$ with every part of size at least two, and $q\notin\operatorname{aff} S$, then $G_k(S\cup\{q\})$ is disconnected and has no isolated vertices.
+\end{theorem}
+\begin{proof}
+The hull of $q$ and a subset of $S$ meets $\operatorname{aff} S$ exactly in the hull of that subset. Attaching $q$ to each of the $k$ parts of $\PP$ gives a clique. No transfer of an old point from any of these partitions is possible, since deletion of $q$ would leave a legal transfer of $\PP$ with all parts nonempty. The clique is a component. A vertex with singleton $\{q\}$ exists by taking $k-1$ consecutive blocks on $S$.
+
+Whenever $q$ is not a singleton it can move to any other part. When it is a singleton, take a vertex $p$ of the hull of a nonsingleton part and move $p$ to $\{q\}$. The segment $[p,q]$ meets the old affine hull only at $p$, which lies outside the hull of the remaining points of its old part. Thus every vertex has positive degree.
+\end{proof}
+For example, use the twelve endpoints $c_i\pm100u_i$ of the displayed six lines in the hyperplane $x_4=0$ and the apex $(0,0,0,1)$. For each of the sixty transfers of a base point, intersect the triangle consisting of the point and the target pair with each possible third pair. A witness is a transverse intersection in both relative interiors. Its weight is the least of the five positive barycentric coefficients, normalized to sum to one on each side separately. The 120 witnesses have minimum weight $1/302$. Taking the largest weight for each transfer and then the minimum over transfers gives $1/299$ (\prg{review.py}). The resulting thirteen-point example is not in general position. The question in \cite[Section~6]{GMOT} imposes no such condition.
+
+\subsection{Isolated partitions with singleton parts}
+The bound $2k$ in dimension three is described as tight in
+\cite[Section~6]{GMOT}. It is necessary when singletons are excluded.
+Under the definition in \cite[Section~2]{GMOT}, however, a singleton
+cannot send its point. The next theorem refutes the claimed tightness under that definition for every $k\ge13$. For $6\le k\le12$ the minimum in dimension three remains undetermined here, between $k+5$ and $2k$ by Theorems~\ref{excess} and~\ref{size}.
+
+\begin{theorem}\label{singletons}
+For $d\ge3$, $k\ge7$ and $n\ge k+6(d-1)$ there is a general-position
+set of $n$ integer points in $\R^d$ with an isolated $k$-partition
+having exactly $k-6$ singleton parts. In particular, in $\R^3$ one can
+take $n=k+12$, which is less than $2k$ for $k\ge13$.
+\end{theorem}
+\begin{proof}
+Write $m=d-3$, and choose the vertices $w_0,\ldots,w_m$ of an
+$m$-simplex with barycenter zero in $\R^m$ (use $w_0=0$ if $m=0$).
+In coordinates $(t,e,z)\in\R^2\times\R^m$ take the simplex $D$ with vertices
+\[
+ (1,\pm9/10,0),\qquad (-3,0,w_j)\quad(0\le j\le m).
+\]
+The two groups span the $e$ and $z$ directions and differ in $t$,
+so these $d$ vertices are affinely independent. The points
+$(0,e,0)$ with $|e|<27/40$ lie in its interior. Indeed, the first
+two vertices have total weight $3/4$ and the others share $1/4$
+equally.
+
+For $s=\pm1$ map $D$ by
+\[
+ (t,e,z)\longmapsto(s,Lt,2sLt+e,z)
+\]
+and cyclically permute the first three coordinates to obtain six
+parts. In dimension three these are triangles. The first three
+coordinates of their hulls lie in strips
+$X=s$, $|Z-2sY|\le9/10$ and their cyclic images. Opposite strips
+are disjoint. A point also in the strip $Z=r$, $|Y-2rX|\le9/10$
+would have $Y$ within $9/20$ of $sr/2$ and within $9/10$ of $2rs$,
+impossible since $27/20<3/2$. Cyclic symmetry covers all pairs.
+
+First consider transfers between these six parts. Write the moving
+vertex as $(c_i+Lt u_i+a,z)$ with bounded offset $a$ in $\R^3$,
+where $t=1$ or $-3$ and the lines are those at the start of this
+section. For target $j$ use the same half-plane argument with direction
+$t u_i$, obtaining a third line $\ell_b$. For large $L$ there are bounded
+$\sigma,\lambda,\tau$ with $\lambda>0$ solving
+\[
+ c_j+\sigma u_j+\lambda\bigl(tu_i+(c_i+a-c_j)/L\bigr)
+       =c_b+\tau u_b .
+\]
+Indeed the limiting system is nonsingular and its solution has $\lambda>0$.
+Put $\alpha=\lambda/L$. In the target and blocker use the images of
+\[
+ \left(\frac{\sigma}{(1-\alpha)L},0,0\right),\qquad
+ \left(\frac{\tau}{L},0,\alpha z\right)
+\]
+respectively. Both parameters tend to the interior point zero of $D$.
+The second image is the convex combination of the first and the moving
+vertex with weights $1-\alpha,\alpha$. This intersection is stable. The projected directions $u_j,u_b$ and the direction from the target
+to the moving vertex span $\R^3$ for large $L$, and the remaining
+directions are supplied by the target simplex itself, whose direction space contains $\R^m$. Thus the positive barycentric
+solution persists by the full-rank argument above.
+
+Next test a singleton at zero. By cyclic symmetry the moving point is
+$p=(s,Lt,2sLt+e,z)$. Set $r=\operatorname{sgn}(st)$ and
+$\beta=r/(2sLt+e)$. For large $L$ we have $0<\beta<1$.
+The segment from zero to $p$ meets $Z=r$ at $\beta p$. In the
+coordinates of the simplex in that hyperplane the intersection is
+\[
+  \left(\beta s/L,\ \beta Lt-2r\beta s,\ \beta z\right)
+       \longrightarrow \left(0,\frac{\sgn(t)}{2},0\right).
+\]
+Indeed, $\beta Lt\to r/(2s)=\sgn(t)/2$, while $\beta\to0$. The limit is interior since $1/2<27/40$. The intersection is
+transverse, hence persists for all singleton positions in a small
+ball about zero. Choose $k-6$ distinct such positions, disjoint from
+the six hulls. There is no move out of a singleton. For a nonsingleton target, skewness excludes the donor line as blocker, as in the first construction. For a singleton target, the blocker belongs to the $Z=r$ family whereas the donor belongs to the $X=s$ family. Thus all witnesses avoid the donor, so extra samples near existing vertices
+of the six large parts can be added to reach any larger $n$.
+Strict separation and the finitely many stable intersections survive
+a sufficiently small rational general-position perturbation. Clearing
+denominators gives the required integer coordinates. A different
+partition is obtained by isolating the first $k-1$ points of an
+injective linear order.
+\end{proof}
+
+\lab{Comparison}
+For $k\ge7$ take the smaller of $k+6(d-1)$ and the last entry of Theorem~\ref{size}. That entry simplifies to $k(d+1)/2$ in odd dimension and $k(d+2)/2-1$ in even dimension. Thus the singleton construction is strictly smaller for $k>12$ in odd dimension and for $k>12-10/d$ in even dimension. The first improving $k$ is $10$ for $d=4$, $11$ for $d=6,8$, and $12$ for every even $d\ge10$.
+
+The script \prg{simplices.py} checks the two intersection arguments
+at $L=100$ in dimensions $3,4,5,7,11$ using rational arithmetic.
+For the integer check at $(d,k,n)=(3,13,25)$ in Table~\ref{dataextra}, the first 18 rows of \prg{twentyfive.txt} form six consecutive triples and
+the last seven are singletons. The minimum absolute homogeneous
+minor is $24\,033$. The program \prg{cages.py} verifies the initial
+separations and all 216 obstructions, 90 into triangles and 126
+into singletons, without using the donor as blocker. For each transfer, \prg{singleton.py} scans the other triangles in label order and selects the first with an opposite circuit support. The file \prg{singleton\_witnesses.csv} supplies all 216 blockers and integer identities.
+
+\subsection{A three-dimensional graph of positive minimum degree}
+\begin{proposition}[Computer-assisted]\label{thirteen}
+There is a general-position set of thirteen points in $\R^3$ for
+which $G_6$ has exactly two components, of sizes $3$ and $3\,217\,256$.
+\end{proposition}
+\begin{proof}
+Use the following six pairs in row order and $q=(372,-681,-972)$.
+\[
+\begin{array}{rrr|rrr}
+-1003&-100001&199993&-998&100005&-200006\\
+992&-100008&-200010&1002&100007&199999\\
+-100009&199997&-994&100007&-199999&-1002\\
+-100005&-200007&998&99996&199990&1010\\
+199998&-1002&-100004&-200005&-1001&99999\\
+-199990&1001&-100008&200009&1000&100002
+\end{array}
+\]
+The 715 absolute homogeneous minors have minimum $754429428760$.
+The six pairs alone form an isolated partition of the twelve points. Exactly pairs
+2, 3 and 5 (numbered from one) admit $q$. These three extensions
+are mutually adjacent. A transfer of any old point would remain a
+legal transfer after deleting $q$, which is impossible. This proves
+that the three vertices form a component. The local tests above use
+the five-point determinant test below, also implemented in \prg{cages.py}.
+
+For completeness we specify the full finite computation. For each
+five-subset the alternating four-column minors split it into the
+positive and negative supports of its unique dependence. Mark all
+pairs of disjoint supersets of opposite supports as incompatible.
+This detects all hull intersections by the minimal-support argument
+in Appendix~\ref{arithapp}, since general position forces every circuit
+to have size five. Insert points in input order into an existing
+block or a new final block, discarding incompatible partial partitions
+and retaining exactly six blocks at completion. The order of first
+appearance gives each unordered partition once. For each nonsingleton
+source, try every point and every other target. Remove the point
+first and test the enlarged target against all five remaining blocks.
+Union the endpoints of every legal transfer. The resulting counts are
+\[
+ |V|=3\,217\,259,\qquad |E|=63\,136\,575,\qquad
+ \text{component sizes }3,\ 3\,217\,256.
+\]
+Each edge is visited from both ends and counted once. The program \prg{components.cpp} also gives minimum degrees 2 and 7 in the two components in increasing order of size, and maximum degree 64 overall.
+
+An independent check in \prg{cuts.cpp} gives $598=2\sum_{j=0}^3\binom{12}{j}$ distinct strict affine sign patterns after deduplication. For each plane through three samples
+assign the three signs freely and take both orientations. Such
+assignments are attained by small perturbations. Conversely the
+closure of a strict sign chamber in the four-dimensional space of
+affine forms is a full-dimensional pointed polyhedral cone since the
+samples affinely span space. An extreme ray has three independent
+active constraints and cannot have a fourth by general position.
+Thus the list is exhaustive. Test pairs by strict separation, and
+recursively choose a block containing the least unused index. For
+each point, group partitions in which it is not alone by their
+unordered restrictions after deleting it. Every group is a clique,
+and each edge belongs to exactly one such group. Indeed the two
+changed blocks have a unique matching by the part that shrinks
+and the one that grows, since the donor retains a point and the
+receiver was nonempty. Joining these cliques gives the same counts.
+\end{proof}
+\section{The radial graph}\label{radial}
+\subsection{Projection and a common center}
+We start from the projection principle of \cite[Proposition~2.4]{GMOT} and explain how to obtain a common center. First, if a partition admits strict affine separators whose linear parts span a space of dimension at most $r<d$, it is induced by a crossing-free partition under a linear map $\pi:\R^d\to\R^r$ injective on $S$. Pad a spanning list to length $r$ and perturb the map slightly, keeping the coefficients of the affine combinations fixed. Strictness is open and injectivity on $S$ excludes finitely many proper linear subspaces. Conversely, every partition induced by such a projection is radial. For $z\ne0$ in the kernel, pick a linear form $f$ with $f(z)=1$. Replace each pulled-back separator $u(x)+b$, $u(z)=0$, by
+\[
+ u(x)+b-b f(x)/R.
+\]
+For a finite path in the projected graph, choose separators at every vertex. A single sufficiently large $R$ preserves all required signs, and all the resulting hyperplanes pass through $Rz$. Injectivity on $S$ preserves each transfer. Thus the path lifts to the radial graph.
+
+Second, a center of any radial partition can be chosen off all pair lines. Translating the hyperplanes together by a small vector preserves the strict comparisons. At such a center $p$, the space $V_p$ of affine forms vanishing at $p$ has dimension $d$, with linearly independent evaluations at any two distinct samples. On any subset lying in $h>0$ with $h\in V_p$, translate $p$ to zero and map $s\mapsto s/h(s)$ into $h=1$. This is injective. Strict separations through zero there correspond exactly to affine separations in the section, by positive rescaling and linear extension. The same holds on the negative side using $-h$.
+
+\subsection{A visible vertex in a plane}
+The proof of \cite[Theorem~5.10]{GMOT} uses the fixed generic center theorem of the same paper. At the end of the proof of \cite[Theorem~5.8]{GMOT}, applying planar connectivity separately on the two sides of $H_2$ preserves their part counts. This alone does not connect, for instance, splits $1+2$ and $2+1$ for the same cut. We supply a different final step using two cuts simultaneously. The issue concerns that inference only. Our treatment of visible vertices and expansion follows \cite[Lemmas~5.6 and~5.7]{GMOT}, including unbounded obstacles. Thickening by a disk covers a singleton receiver as well.
+
+\begin{lemma}\label{touch}
+Let $C$ be a nonempty compact convex set in a plane. Let $D_1,\ldots,D_m$,
+$m\ge1$, be pairwise disjoint nonempty closed convex polyhedra disjoint
+from $C$, none containing a line. There is a vertex $x$ of one of them with
+\[
+ \co(C\cup\{x\})\cap\bigcup_{i=1}^m D_i=\{x\}.
+\]
+\end{lemma}
+\begin{proof}
+Add a small closed disk centered at zero to $C$ by Minkowski addition.
+The resulting body $B$ still misses the union, since the union is closed
+and $C$ is compact. Write $R(y)=\co(B\cup\{y\})$. Choose $y_0\in D_l$
+nearest to $B$ among all obstacles. Every point of $R(y_0)$ except $y_0$
+is strictly closer to $B$, by convexity of the distance function.
+If $y_0$ is a vertex we are done.
+
+Otherwise the normal from a nearest point of $B$ to $y_0$ gives a supporting
+line of $D_l$ through $y_0$ separating it strictly from $B$. The face on
+this line contains $y_0$ in its relative interior and is a segment or a
+ray, since it contains no line. Move $y$ from $y_0$ to a finite endpoint
+of this face. Throughout, $R(y)\cap D_l=\{y\}$. If no other obstacle is
+met, the endpoint works.
+
+Suppose another obstacle is met. The sweep lies in the compact hull
+of $B$ and the two endpoints of the motion. Moreover,
+$d_H(R(y),R(y'))\le\|y-y'\|$ for Hausdorff distance, by keeping
+the coefficients of each convex combination fixed. Thus the set of
+contact times is closed and has a first element, possibly the final
+time. At that time every contact with another obstacle lies on the
+boundary of $R(y)$. A point in the interior
+would be surrounded by a triangle in $R(y)$ whose vertices could be
+approximated at earlier times, contradicting first contact.
+
+A contact point is neither in $B$ nor equal to $y$. Thus a supporting
+line there contains $y$ and meets $B$. Let $a$ be the point of $B$ on
+this line nearest $y$. Starting at $a$, take the first point $x$ of
+$[a,y]$ in the union of all obstacles other than $D_l$, and denote
+the obstacle containing it by $D_i$. It lies in the open segment. If $x$
+were not a vertex, $D_i$ would contain a short two-sided segment through
+$x$. A transverse segment enters the interior of the triangle with base
+$[a,y]$ and apex in the interior of $B$. A collinear segment contradicts
+the choice of $x$.
+
+Finally, outside $B$ every point of $R(x)$ on the boundary of $R(y)$
+lies on $[a,x]$. Indeed, a supporting line at such a point must contain
+$x$ by convexity, and $x$ has a unique supporting line since it lies
+inside $[a,y]$. On this line $B$ ends at $a$ towards $x$. Hence $R(x)$
+meets the union only at $x$. Replacing $B$ by $C$ proves the claim.
+\end{proof}
+
+\subsection{Expansion in a central section}
+Translate the chosen center to zero in $\R^3$ and assume that no two
+samples are proportional, even by a negative factor. Write $K(U)$ for the cone of nonnegative
+linear combinations of the samples in a part $U$. With at least two
+parts, each part lies in an open linear half-space. Thus $K(U)$ is
+pointed and closed, with a compact base obtained by normalizing with
+a form positive on $U$. For two such parts $U,W$, a strict linear
+separator exists precisely when $K(U)\cap K(W)=\{0\}$. Indeed, a
+convex combination witnessing $0\in\co(U\cup(-W))$ must use both
+sets and gives a common nonzero vector. Conversely, a common nonzero
+vector gives such a combination by normalization.
+
+\begin{lemma}\label{expandsection}
+Assume radiality at zero and pairwise nonproportional samples in $\R^3$. Let $h$ be linear and nonzero
+on the samples, and let $A$ lie in $h>0$. If another nonsingleton
+part has a positive sample, a sequence of transfers at this center
+can enlarge $A$ by one sample, moving only positive samples.
+\end{lemma}
+\begin{proof}
+In $\Pi=\{h=1\}$ put $C=K(A)\cap\Pi$. This is the compact convex hull
+of the normalized samples $p/h(p)$ of $A$. Temporarily omit positive
+singleton parts other than $A$. Take as obstacles all nonempty sections
+$D_i=K(U_i)\cap\Pi$ of the other remaining parts, using their full
+cones, including negative generators. At least one section is nonempty
+by hypothesis. If a section contained a line $q+\R v$ with $v\ne0$,
+letting $t\to\infty$ in $(q\pm tv)/t$ would put both $v$ and $-v$
+in the closed cone, contradicting pointedness. The sections are
+pairwise disjoint polyhedra disjoint from $C$, so Lemma~\ref{touch} applies.
+
+Each vertex $x$ of $D_i$ spans an extreme ray of $K(U_i)$. Indeed, if
+$x=u+v$ in the cone with $u$ not parallel to $x$, put $x_\pm=x\pm\epsilon u$.
+For small $\epsilon>0$ both belong to the cone and $h(x_\pm)>0$. Then
+\[
+ x=\frac{h(x_+)}{2}\frac{x_+}{h(x_+)}
+  +\frac{h(x_-)}{2}\frac{x_-}{h(x_-)} .
+\]
+The weights sum to one and the normalized points are distinct,
+contradicting extremality. Every generator used with positive weight
+in a representation of $x$ must therefore lie on its ray. There is
+exactly one such sample $p$ by nonproportionality. It has $h(p)>0$,
+and deleting it removes $x$ from the section.
+
+Choose $x$ by Lemma~\ref{touch} and put $T=\co(C\cup\{x\})$. Once $p$
+is removed, every remaining obstacle misses $T$, and its donor remains
+nonempty. All new cones used inside $T$ have strictly positive $h$ away
+from zero, so the section detects every possible conflict with them.
+If $T$ contains no omitted singleton, transfer $p$ directly to $A$.
+
+No omitted singleton projects to $x$, by nonproportionality. In the remaining case identify the omitted samples with their images in $\Pi$.
+Among those in $T$ choose $z$ minimizing $T_z=\co(C\cup\{z\})$ under
+inclusion. No other omitted singleton lies in $T_z$. Indeed, if such
+a point $w$ lay in $T_z$, then $T_w\subseteq T_z$. Equality would
+contradict the extremality of $z$ in $T_z$ since $z\notin C\cup\{w\}$.
+A strict inclusion contradicts minimality. Write $z\in(x,c)$ for some $c\in C$.
+The segment $[x,z]$ misses $C$ by convexity. List $x=p_0,p_1,\ldots,p_s=z$
+in order, with $s\ge1$, including every omitted singleton on this segment. First send the sample at $p_0$ to the singleton at $p_1$.
+For $1\le j<s$, send $p_j$ from the pair $\{p_{j-1},p_j\}$ to the
+singleton at $p_{j+1}$, leaving $p_{j-1}$ alone. Each new segment
+lies in $T$, misses $C$ and contains no other singleton because its
+endpoints are consecutive. The remaining samples of the original donor generate a cone whose section misses $T$, and the other retained
+parts also miss the segment by the choice of $T$. Finally send $z$ to $A$, leaving
+$p_0,\ldots,p_{s-1}$ as singletons. None of those
+earlier samples lies in $T_z$, for otherwise $z$ would lie strictly
+between that sample and $c$ in $T_z$. This verifies the final transfer.
+\end{proof}
+
+\begin{proposition}\label{planeproof}
+For a planar set and any admissible number of parts the ordinary graph
+is connected.
+\end{proposition}
+\begin{proof}
+Embed the plane at height one. Affine comparisons become linear
+comparisons through zero, so every initial partition lifts radially. Fix an injective affine order. When at least
+two parts remain, choose a linear form on the lifted space negative
+only at the first remaining point and positive at the rest, by cutting
+the order just after that point. Choose $A$ not containing it. Apply
+Lemma~\ref{expandsection} repeatedly until all parts other than $A$
+are singletons, since every nonsingleton contains a positive sample.
+The first point is now isolated. Set it aside and repeat. The order
+cut protects each point set aside from all later parts. All paths
+therefore reach the same partition with the first $k-1$ points single.
+\end{proof}
+
+\subsection{Two cuts at a fixed center}
+For every generic center $p$, the graph $G_k(S,p)$ is nonempty for $2\le k\le n$. More generally, for $p\notin S$ this holds at a given $k$ if and only if at least $k$ distinct rays from $p$ meet $S$. Samples on a common ray cannot belong to different parts. Conversely, take unit vectors $u_i$ along $k$ such rays. The scores $u_i\cdot(x-p)$ win strictly on their respective rays. Perturb the forms in $V_p$ to avoid all ties while retaining these wins. The winning classes are separated by the score differences \cite[Proposition~5.4]{GMOT}.
+
+\begin{lemma}[Planar directions]\label{circle}
+For a generic center $p$ in a plane, $G_k(S,p)$ is connected for $2\le k\le n$. It contains an edge when $k<n$.
+\end{lemma}
+\begin{proof}
+Assume $n>k$. For $k=2$ orient the two cuts so that corresponding sides share a sample, using the nonempty diagonal argument in Theorem~\ref{diamth}. Lemma~\ref{sweep} in $V_p$ joins them. There are at least two vertices since the $n$ distinct zero lines of the evaluations in the dual plane give $2n$ chambers, at most two with an empty side, and opposite chambers give the same partition.
+
+Now take $k\ge3$. At a center off every pair line, list the directions in cyclic order. No two are antipodal, so no angular gap equals $\pi$. A radial partition consists precisely of consecutive blocks of angular width less than $\pi$. Necessity follows by taking the shortest arc containing each part, which exists since each lies in an open semicircle. A strict separating diameter puts the two corresponding arcs in disjoint open semicircles. Conversely two disjoint closed arcs of lengths less than $\pi$ can be strictly separated by a diameter. Indeed for successive lifted intervals $[a,b],[c,d_0]$ with $a\le b<c\le d_0<a+2\pi$, the intervals $(b,c)$ and $(d_0-\pi,a+\pi)$ overlap.
+
+If there is a gap larger than $\pi$, the directions lie in an open semicircle and connectivity follows from the line section. Otherwise all gaps are less than $\pi$. Lift the angles by $\theta_{j+n}=\theta_j+2\pi$. Encode a partition by cuts $b_i$ just after the indicated points, with $b_{i+k}=b_i+n$, $b_i<b_{i+1}$ and
+$\theta_{b_{i+1}}-\theta_{b_i+1}<\pi$. Lift the target cuts above the starting cuts by adding a common multiple of $n$. At a cut below target try to increase it by one. If blocked by a singleton next block, the next cut must also be below target. If blocked by width, the previous cut must be below target. Indeed write $c_i$ for the target, so $b_i\le c_i$ throughout. If $b_{i+1}=b_i+1$ then $c_{i+1}>c_i\ge b_i+1$. If $b_{i-1}=c_{i-1}$ then $b_i+1\le c_i$ makes the enlarged width at most the target width. Draw one such dependency from each blocked deficient cut. If all deficient cuts were blocked there would be a directed cycle. A two-cycle would make the next block a singleton and would forbid extending that singleton by the first point of the following block. This would require a gap at least $\pi$. A forward cycle would make all blocks singletons, contradicting $n>k$. A backward cycle would force every $\theta_{b_i+1}-\theta_{b_{i-1}+1}\ge\pi$, impossible since $k\ge3$ and they sum to $2\pi$. Thus an increment is always possible and decreases the remaining total deficit.
+
+In the line case distinct interval partitions exist. In the cyclic case use the starting cuts shifted by $n$ as target to obtain at least one legal step.
+\end{proof}
+
+\begin{theorem}[Three dimensions, fixed generic center]\label{radthree}
+For $S\subset\R^3$ finite, $p$ generic and $2\le k\le n$, the graph $G_k(S,p)$ is connected.
+\end{theorem}
+\begin{proof}
+Translate $p$ to zero. For each of two starting partitions choose a linear form, respectively $h$ and $h'$, strictly separating two of its parts, positive on the first and negative on the second. Choose the forms nonzero on all samples and so that for $x\ne y$ in $S$,
+\[
+ h(x)h'(y)-h(y)h'(x)\ne0 .
+\]
+Indeed after fixing $h$, each excluded equation cuts out a proper hyperplane in the open set of choices of $h'$, since $x,y$ are linearly independent. The map $(h,h')$ therefore gives distinct, pairwise nonproportional images.
+
+For the first partition, keep $h$ and the positive part $A$ fixed as cut and receiver. Apply Lemma~\ref{expandsection} repeatedly. Each application enlarges $A$ and leaves the chosen negative part unchanged. At termination every other nonsingleton is negative. No part straddles the cut. Rescale separately into $h=1$ and $h=-1$. On each side the order by $h'$ is strict by the determinant condition. Use Proposition~\ref{planeproof} to reach consecutive blocks in that order, keeping the number of parts on that side. A side with one part requires no moves. The paths lift at zero, with $h$ separating opposite sides. A threshold $b$ on either section uses $h'-bh$ or $h'+bh$, respectively.
+
+Reverse the roles of the two forms for the second partition. Both endpoints now have all comparisons in $\operatorname{span}\{h,h'\}$. They are vertices of the \emph{same} fixed-center graph in the plane of the two coordinates. Lemma~\ref{circle} connects them there. Pull back each linear comparison and each transfer along the injective map $(h,h')$. Throughout, the center is zero. The planar path can change the split across either original cut.
+\end{proof}
+
+Genericity matters. With $S=\{e_i,2e_i:1\le i\le3\}$ at zero and $k=2$, each ray must remain together and any grouping of the three rays into two parts is strictly separable. The three vertices are isolated.
+
+\subsection{Four parts in dimension four}
+\begin{lemma}[Central replacement and reduction]\label{central}
+Let $p$ be generic in $\R^4$. For a four-partition at $p$, Lemmas~\ref{mix} and~\ref{switch} hold using separators in $V_p$ throughout. In the mixed-part assertion the cut must also belong to $V_p$. By transfers at $p$ we can reach one of the following outcomes:
+\begin{enumerate}
+\item a singleton,
+\item one part separated from two others by a single member of $V_p$,
+\item four scores in $V_p$ with each sample won strictly by its owner.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Pairwise independence of the evaluations gives Lemma~\ref{sweep} inside $V_p$, hence the mixed-part assertion. For replacement take disjoint positive sums $U,W$ as in Lemma~\ref{switch}, with $F=U-W$ or $U=W$ and $U\ne0$. Choose $w\in V_p$ nonzero on $S$ and $\lambda\in V_p^*$ with $\lambda(U)=1$. Use
+\[
+ T(H)=H+\eta\lambda(H)w,\qquad \det T=1+\eta\lambda(w).
+\]
+Choose $\eta$ small enough to retain the strict inequalities, avoiding a zero determinant and the finitely many values $-U(x)/w(x)$. Apply $T$ to all forms and auxiliary scores. On $P_i$ the first two neighbors are positive, so negativity of both sums forces the other two neighbors negative by disjointness. On $P_j$ the reverse argument forces the first two positive when both sums are positive. As in Lemma~\ref{switch}, these are exactly the tests for the points changing sides in the sweep from $T(F)$ to $T(U)$. Stop at the first singleton. Each point moves at most once in this sweep.
+
+Genericity is taken in $V_p^6$ with $\dim V_p=4$. The determinant and cofactor conditions of Lemmas~\ref{mixed} and~\ref{triangle} are dense there and in the corresponding five-form parameter space. The sign calculation of Proposition~\ref{reach} uses only these identities and the replacements just proved. One positive term yields proportional comparisons, hence the second outcome. Two positive terms give proportional comparisons after one more replacement or a triangle. Three give a triangle after the second sweep. In the triangle reduction \eqref{triangleform} either the proportional case occurs or the displayed four scores of Lemma~\ref{triangle} belong to $V_p$. Stop at those scores, before the constant increase used in the ordinary proof. An earlier singleton always gives the first outcome.
+\end{proof}
+
+\begin{lemma}[Overlapping projections]\label{overlap}
+Let $p$ be generic in dimension $d\ge3$. All vertices at $p$ admitting central separators spanning at most three dimensions belong to one component of $G_k(S,p)$.
+\end{lemma}
+\begin{proof}
+Translate $p$ to zero. For each of two such vertices take a spanning list of three linear forms, padding by zeros if necessary. Denote the lists by $(a,b,c)$ and $(u,v,w)$. Perturb the six entries jointly, keeping the coefficients expressing the endpoint separators fixed. Their signs persist. For every two coordinate positions and every two samples require the corresponding two-by-two evaluation determinant to be nonzero. Each is a nonzero polynomial in the forms because the samples are linearly independent in pairs. Thus all requirements hold simultaneously in the open neighborhood.
+
+Use the four maps
+\[
+ (a,b,c),\quad (u,b,c),\quad (u,v,c),\quad (u,v,w).
+\]
+The origin is generic for each image and the map is injective on $S$. By Theorem~\ref{radthree} its fixed-center graph lifts to a connected subgraph at $p$. Consecutive maps share two coordinates. Their common planar image also has generic center zero and therefore admits a radial $k$-partition by the score construction above. Its pullback belongs to both subgraphs. These three overlaps join the endpoints.
+\end{proof}
+
+\begin{proposition}\label{radfour}
+For every generic $p$, the graph $G_k(S,p)$ is connected if $d\ge3$ and $k\le3$, or if $d=k=4$.
+\end{proposition}
+\begin{proof}
+For $k\le3$ there are at most three pairwise comparisons, so Lemma~\ref{overlap} applies directly. For $d=k=4$ apply Lemma~\ref{central}. For four scores, subtracting the last from the first three spans all pairwise differences. With a singleton, separate two other parts and perturb the separator in $V_p$ to miss the singleton, giving the second outcome. In that outcome choose the common separator $h\in V_p$ nonzero on $S$, positive on one part and negative on two. If the fourth straddles it, apply the central mixed-part assertion. Each side now has at most three whole parts.
+
+On either side, pass to the section $h=\pm1$. Ordinary connectivity for at most three parts gives a path to an interval partition in an injective affine order. In coordinates centered at $p$, replace the constant term $b$ of each affine separator by $bh$ or $-bh$, respectively. This lifts the path at $p$ while $h$ separates the sides. For a side with $s$ parts, $s-1$ thresholds supply all internal comparisons. Together with $h$ the two sides use $1+(s-1)+(4-s-1)=3$ forms. Lemma~\ref{overlap} now connects all reduced endpoints.
+\end{proof}
+
+\par\smallskip\noindent\textit{Why the section is needed.}
+The fixed-center analogue of Lemma~\ref{isolate} fails even for affinely independent points. In $\R^4$ take center zero, $a=e_1+e_2$ and parts
+$\{a,e_1\}$ and $\{e_2,e_3,e_4\}$. The four basis vectors span the affine hyperplane $\sum x_i=1$, which misses $a$. The form $2x_1-x_2-x_3-x_4$ separates the parts, and $-x_1-x_2$ attains its unique minimum on the sample at $a$. But no linear form negative on both $e_1,e_2$ can be positive on $a$. Hence the partition isolating $a$ is not radial at zero.
+
+\subsection{Passing between centers}
+\begin{proposition}\label{varrad}
+In all positive cases of the radial row of Theorem~\ref{threshold}, $\radg(S)$ is connected.
+\end{proposition}
+\begin{proof}
+Every vertex admits a generic center by translation. For $d\ge3$ the generic centers form a path-connected set, as in \cite[Theorem~5.10]{GMOT}. Given two such centers, choose an intermediate point outside every affine plane spanned by either endpoint and a sample pair line. Both segments then miss all those lines. At each point of this path there is a partition by the score construction, and strictness keeps it available on a relative neighborhood. A finite subdivision subordinate to this open cover gives a partition on each closed subinterval. At common endpoints use Theorem~\ref{radthree} or Proposition~\ref{radfour} to connect successive partitions at that center, including the prescribed endpoints.
+In dimension two, use Lemma~\ref{circle} within cells. Join generic centers by a polygonal path avoiding the points and the intersections of distinct pair lines, crossing the lines transversely. In an open cell the cyclic order and the tests for width less than $\pi$ are fixed. If at least $k$ distinct rays occur at a crossing, use the score construction of \cite[Proposition~5.4]{GMOT} above. Strictness preserves this partition on both sides. If there are fewer rays, divide each cluster on a ray into consecutive distance blocks, using $k$ blocks altogether. Near the crossing each cluster has either the distance order or its reverse, and different clusters stay apart. These same blocks are short consecutive arcs on both sides. Thus adjacent cells have a vertex in common in the induced graph. This proves the planar assertion.
+\end{proof}
+
+\subsection{Higher-dimensional counterexamples}
+\begin{proposition}\label{radneg}
+For $d=4,\ k\ge5$ and for $d\ge5,\ k\ge4$, some general-position set with $n>k$ has a vertex isolated in both $\radg(S)$ and $G_k(S,p)$ for some generic $p$. Both graphs are disconnected.
+\end{proposition}
+\begin{proof}
+For each construction of Theorem~\ref{size} made in one dimension above its base dimension ($4$ for four parts, $3$ otherwise), the original strict separations can be chosen to ignore the last coordinate. This follows directly for the lines. For contact simplices use the extension in Lemma~\ref{thicken} and the normal translations of Lemma~\ref{frame}. The same observation holds in every higher dimension. The projection argument at the start of this section makes these partitions radial before the final generic perturbation. Strict radial separation at the chosen center and stable blocking both persist afterwards. 
+Injectivity of that coordinate projection is unnecessary for the strict comparisons of a single partition. Now move the center slightly to a generic $p$. Isolation in the ordinary graph implies isolation in both induced graphs. To see that there is another vertex even at $p$, project linearly about $p$ to a plane so all sample pairs remain linearly independent, as in Lemma~\ref{overlap}. Lemma~\ref{circle} supplies an edge which lifts at $p$.
+\end{proof}
+
+The following list completes the proof of Theorem~\ref{threshold}. Entries in the middle column apply up to the stated thresholds. A dash means there is no negative case.
+\[
+\begin{array}{l|l|l}
+\text{graph}&\text{connectivity}&\text{counterexamples}\\\hline
+G_k&\ref{planeproof},\ \ref{diamth},\ \text{after Lemma }\ref{isolate}&\ref{size}\\
+G_k(S,p),\ d=2,3&\ref{circle},\ \ref{radthree}&\text{---}\\
+G_k(S,p),\ d\ge4&\ref{radfour}&\ref{radneg}\\
+G_k^\circ&\ref{varrad}&\ref{radneg}
+\end{array}
+\]
+\subsection{Connectivity as the number of parts varies}
+At $k=n-1$ a partition is determined by its unique two-point part. The admissible pairs have a simple description on the sphere of directions.
+
+\begin{corollary}\label{monotone}
+Let $d\ge2$ and $n=|S|\ge3$.
+\begin{enumerate}
+\item For every generic $p$, the graph $G_{n-1}(S,p)$ is connected. The graph $G_{n-1}^{\circ}(S)$ is also connected. Neither assertion requires general position of $S$.
+\item For each dimension, universal connectivity in either radial model is downward closed in $k$. For every $d\ge4$ one can choose a set $S$ in general position and a generic center $p$ so that both graphs exhibit the following pattern with $S$ and $p$ held fixed. Put $k_0=5$ if $d=4$ and $k_0=4$ if $d\ge5$. Then $2<k_0<n-1$ and
+\[
+\begin{array}{c|ccc}
+ k&2&k_0&n-1\\\hline
+ G_k(S,p)&\text{connected}&\text{disconnected}&\text{connected}\\
+ G_k^\circ(S)&\text{connected}&\text{disconnected}&\text{connected}.
+\end{array}
+\]
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+Translate $p$ to the origin and replace each sample by its unit direction. Positive rescaling preserves the signs of homogeneous linear forms. Genericity makes the directions distinct and excludes antipodal pairs. For directions $x,y$ the shorter great-circle arc between them is
+\[
+ I(x,y)=\{\alpha x+\beta y:\alpha,\beta\ge0\}\cap\mathbb S^{d-1}.
+\]
+Its length is strictly less than $\pi$. Define $H_p$ on the sample labels by joining $x$ to $y$ when the interior of this arc contains no sample direction.
+
+We claim that the edges of $H_p$ are exactly the admissible two-point parts. A direction in the interior of $I(x,y)$ is a positive combination of $x,y$ and cannot be strictly separated from them through the origin. Conversely, if the arc is empty in its interior, every other direction $z$ lies outside the closed convex cone generated by $x,y$. Separation gives a linear form nonnegative on the cone and strictly negative at $z$. Adding a sufficiently small positive multiple of $v\mapsto\langle x+y,v\rangle$ makes the form strictly positive at both endpoints and keeps it negative at $z$. This works separately for each $z$. Any two singleton parts are strictly separable as well.
+
+List all sample directions on $I(x,y)$ in order, including its endpoints. The arc between successive entries is the corresponding subarc, so the list is a path in $H_p$. Thus $H_p$ is connected. Two distinct admissible pairs are related by a single transfer exactly when they share one endpoint. Indeed, the common point moves from the old pair to the singleton containing its new partner. Hence $G_{n-1}(S,p)$ is the line graph of $H_p$ and is connected.
+
+For variable centers, form $H$ by taking the union of the edge sets of $H_p$ over generic $p$, always on the original sample labels. Every radial partition admits a generic center by the translation argument in Section~\ref{radial}. Hence $H$ records precisely the admissible pairs for this model. It contains a connected spanning graph $H_p$. Since adjacency in the variable-center graph only requires the two endpoint partitions to be radial, $G_{n-1}^{\circ}(S)$ is the line graph of $H$ and is connected.
+
+The universal assertion follows from Theorem~\ref{threshold}. For the remaining assertion choose the construction in Proposition~\ref{radneg} at $k_0$, with $n\ge k_0+2$, and retain its generic center $p$. The same partition is isolated in both disconnected graphs at $k_0$. Proposition~\ref{radfour} and Proposition~\ref{varrad} give connectivity at two parts, and the first assertion gives connectivity at $n-1$ parts.
+\end{proof}
+
+\lab{An explicit fixed-center example}
+For an integer example in $\R^5$, let $q_i$ be the points in Table~\ref{datafour}, retaining the original row indices after deleting $12,17,22,27$ as in Proposition~\ref{minimal}. Take $p=0$ and
+\[
+ s_i=(i+1)(q_i,1).
+\]
+Every homogeneous comparison on the $s_i$ has the sign of the corresponding affine comparison on the $q_i$, and conversely. Thus the fixed-center graph on these 26 points is isomorphic, for each $k$, to the ordinary graph on the retained $q_i$. In particular the four-partition remains isolated. The program \prg{lift.py} verifies that all $230\,230$ affine maximal minors of the $s_i$ are nonzero, certifying general position. It checks all 78 blocked transfers and counts $15\,275$ bipartitions at zero. Every five vectors $s_i$ are linearly independent by general position of the $q_i$. In particular the origin is generic and every triple of directions is linearly independent, so $H_0$ is complete and the graph at $k=25$ has 325 vertices and $7\,800$ edges. This illustration concerns the fixed center alone. The preceding proof of the simultaneous assertion uses Proposition~\ref{radneg} and requires no enumeration.
+
+\section{Few points beyond the number of parts}\label{few}
+Call a partition obtained by isolating the first $k-1$ points of an injective affine order an \emph{ordered hook}. We first show how to work in the presence of singleton parts that may lie inside the hull of the other points.
+
+\begin{lemma}\label{relay}
+Retain some parts and temporarily omit the other parts, all singletons. A legal sequence on the retained set in which only one part sends points and all others only receive can be simulated in the full graph. After each simulated step the sender has exactly its prescribed remainder, each retained receiver has hull contained in its prescribed hull, and all other parts are singletons. The identities of these last points may change.
+\end{lemma}
+\begin{proof}
+Suppose the next point is $p$ and the actual receiver is $B$. The hull $K=\co(B\cup\{p\})$ misses the sender's prescribed remainder and all other retained parts by containment. If it contains no omitted singleton, make the transfer. Otherwise, among all omitted singletons $z$ in $K$, choose one for which $\co(B\cup\{z\})$ is minimal under inclusion. Such a choice exists by finiteness. If another omitted point $w$ were in that hull, $\co(B\cup\{w\})$ would be strictly smaller, since $z$ is an exposed point of the former hull. The point $z$ lies on $[p,b]$ for some $b\in\co B$ and outside $\co B$. Thus $[p,z]$ misses $\co B$.
+
+List the omitted points on $[p,z]$ in order, writing $p=p_0,p_1,\ldots,p_s=z$. Send $p_0$ to $\{p_1\}$, then $p_1$ from the resulting pair to $\{p_2\}$, and continue. Finally send $z$ to $B$. Each temporary segment lies in $K$ and contains no further singleton. The earlier points on the segment lie outside the final enlarged receiver, since the intersection of the line $pb$ with $\co B$ is an interval lying beyond $z$ as seen from $p$. This proves the invariant by induction.
+\end{proof}
+
+\begin{proposition}\label{threeactive}
+In any dimension a crossing-free partition with at most three nonsingleton parts can reach any prescribed ordered hook.
+\end{proposition}
+\begin{proof}
+While at least two parts remain, consider the first point of the prescribed order on the remaining set. If it is already a singleton, set it aside and continue. Otherwise retain all nonsingleton parts and, when there is only one, a second part. Apply Lemma~\ref{isolate} to this exposed point, simulating the path by Lemma~\ref{relay}. There are at most three nonsingleton parts at the end of the simulation. Fix the new singleton and continue on the remaining points. Each fixed point is strictly separated from the hull of all succeeding points. Stop when one part remains.
+\end{proof}
+
+\begin{lemma}\label{eight}
+A crossing-free partition into four pairs in any dimension has a legal transfer.
+\end{lemma}
+\begin{proof}
+If \eqref{easy} holds, the cut and isolation argument in the proof of Theorem~\ref{diamth} uses no dimension restriction. It makes a move because a mixed fourth pair sends a point, or, if no pair is mixed, the pair containing the global minimum sends its partner. Otherwise form the matrix of the eight homogeneous columns $(p,1)$ and let $K$ be its kernel. Summing the coefficients in each pair gives a map
+\[
+ T:K\longrightarrow W=\{w\in\R^4:\textstyle\sum_i w_i=0\}.
+\]
+For a fixed omitted label $h$, the hull of each remaining pair meets the hull of the union of the other two remaining pairs. Normalize the resulting relation to have total $1$ on the chosen pair. The two negative totals are both strict by pairwise disjointness. These three images span the plane $W_h=\{w\in W:w_h=0\}$, since their three sign patterns on the remaining coordinates are $(+,-,-),(-,+,-),(-,-,+)$, no two equal up to sign. The relations vanish on pair $h$. Two different omitted labels give distinct planes spanning $W$, so $T$ is onto.
+
+If $\dim K=3$, the inverse sends $W_h$ to relations zero on pair $h$. Its two entries on pair $h$ are therefore $w_h v_h$ for a fixed two-vector $v_h$. Its coordinates sum to one and are nonnegative by omitting a different label and choosing $h$ as the positive pair in a normalized convex relation, where $w_h=1$. Applying the inverse to $e_i-e_j$ now gives intersecting hulls of two pairs. Thus $\dim K\ge4$, so the affine dimension is at most three. Apply Theorem~\ref{diamth}. The graph has another vertex, for instance an ordered hook.
+\end{proof}
+
+\begin{theorem}\label{excess}
+For every finite set in any dimension, $G_k(S)$ is connected if $n-k\le4$. For sets in general position it also suffices that $n-k\le d-1$.
+\end{theorem}
+\begin{proof}
+There are at most $n-k$ nonsingleton parts. If there are four when $n-k\le4$, they are pairs. Omit the singletons, use one transfer from Lemma~\ref{eight} and simulate it by Lemma~\ref{relay}. At most three nonsingletons remain. Proposition~\ref{threeactive} finishes the proof. In the general-position range the union of any two parts has size at most $n-k+2\le d+1$, so every partition is admissible. One can successively isolate the prescribed first points by sending their partners to another remaining part.
+\end{proof}
+For unrestricted sets, embedding a three-dimensional counterexample preserves the entire graph. Thus Theorems~\ref{size} and~\ref{singletons} give failure for $d\ge3$ and $n\ge\min(2k,k+12)$ when $k\ge6$. They also give failure for $k=5$, $d\ge3$, $n\ge40$. For $k=4$, $d\ge4$, $n\ge26$ use Proposition~\ref{minimal}. Embedding alone need not preserve general position. In particular the dimension-independent bound $k+12$ for $k\ge7$ should be distinguished from the general-position bound $k+6(d-1)$.
+
+The following ranges are left undecided by our explicit bounds for universal connectivity over arbitrary point sets.
+\[
+\begin{array}{c|c|c}
+ k & d & n\\\hline
+ 4 & d\ge4 & 9\le n\le25\\
+ 5 & d\ge3 & 10\le n\le39\\
+ 6\le k\le12 & d\ge3 & k+5\le n\le2k-1\\
+ k\ge13 & d\ge3 & k+5\le n\le k+11
+\end{array}
+\]
+For the question in \cite[Section~6]{GMOT} intersect each row with $n<3\cdot2^{d-2}-1$. In dimension three this leaves no cases. In dimension four the remaining pairs $(n,k)$ are $(9,4),(10,4),(10,5)$. We do not claim that a first failure at fixed $d,k$ must have an isolated vertex.
+
+The counts below refer only to pairs $(n,k)$ left open by the explicit bounds within the strict size range. They count parameter pairs, not configurations. For each allowed $k$, count integers from $k+5$ through the smaller of the row upper bound and $3\cdot2^{d-2}-2$ (zero for an empty interval). The columns separate the four rows above. See \prg{review.py}.
+\[
+\begin{array}{c|rrrr|r}
+d & k=4 & k=5 & 6\le k\le12 & k\ge13 & \text{Total}\\\hline
+3&0&0&0&0&0\\
+4&2&1&0&0&3\\
+5&14&13&27&15&69\\
+6&17&30&28&182&257
+\end{array}
+\]
+\section{A finite criterion at prescribed cardinality}\label{decide}
+For $k<n<3\cdot2^{d-2}-1$, Section~\ref{few} gives a partial answer to \cite[Section~6]{GMOT}. For fixed $n,k,d$, decidability already follows from real quantifier elimination \cite{BPR}. The following proposition records a dimension reduction and an explicit finite test. It settles no further parameter pairs.
+
+An affine configuration of dimension $r$ has a homogenized oriented matroid of rank $r+1$. Appendix~\ref{arithapp} allows zero minors, since the universal question includes degenerate configurations. For related enumeration methods see \cite{FMM}. The four-dimensional nine-point case requires rank five on nine elements, outside the cases enumerated there.
+
+\begin{proposition}\label{arith}
+Construct $\rho(n,k)$ by \eqref{rho} below, using only integer and rational arithmetic. For $d\ge2$,
+\[
+ \bigl[G_k(S)\text{ is connected for every } S\subset\R^d,\ |S|=n\bigr]
+ \quad\Longleftrightarrow\quad d<\rho(n,k).
+\]
+For fixed $d,k$, connectivity for every set in the stated size range holds precisely when $d$ is strictly less than
+$\min_{k<n<3\cdot2^{d-2}-1}\rho(n,k)$, taking an empty minimum as infinity.
+\end{proposition}
+
+\subsection{A bound on the necessary ranks}
+We recall the hook argument of \cite[Proposition~3.6]{GMOT} and adapt the dimension reduction of \cite[Theorem~3.7]{GMOT} to fixed cardinality. Any two ordered hooks are connected. Project by the two ordering functions into the plane and lift a planar path. The map is injective on the point set and strict affine separations pull back. If the graph is disconnected, select a partition outside this component. Project by its $\binom{k}{2}$ strict separators, perturbing them for injectivity. Its image cannot reach an ordered hook, as the lifted order would give one on the original set. The projected affine dimension is at most the original one. Affine dimension $n-1$ would make all partitions admissible. Affine dimension at most two is excluded by planar connectivity (Proposition~\ref{planeproof}, including collinear sets). Thus it suffices to test affine dimensions
+\[
+ 3\le r\le R_0=\min\{n-2,\tbinom{k}{2}\}.
+\]
+Conversely any failure embeds in all higher dimensions.
+
+
+Appendix~\ref{arithapp} gives the sign enumeration, the arithmetic realization test and the proof of Proposition~\ref{arith}. Even the first unresolved case $(n,k,r)=(9,4,4)$ leads to a quotient algebra of dimension $1011^{17}$. No additional open pair is classified by running this criterion here.
+\appendix
+\section{Two integer certificates}\label{cert}
+Tables~\ref{datafour} and~\ref{datafive} give independent finite witnesses for the two transition cases. Row $a$ gives a point $p_a$ of part $i$ and auxiliary labels $j,t$. Write $E_{ij}$ here for the list of point indices with first two labels $i,j$, in increasing order.
+
+For Table~\ref{datafour}, the chart $(X,Y,Z,W)/10^{10}$ records $(q_{12},q_{13},q_{14},q_{23})$ after perturbation. In this chart $S_0/10^{10}=q_{24}+q_{34}$ and $T_0/10^{10}=5q_{24}+6q_{34}$. The generator \prg{generate\_four.py} uses levels $\pm10^{-7}$, rounds after scaling and adds integer offsets of absolute value at most three. For Table~\ref{datafive}, $(X,Y,Z)/50000$ gives the first three coordinates in $H$ and the comparisons use $\varepsilon=1/100$. These are separate finite realizations, verified directly after rounding.
+
+For the four-dimensional table put $S_0=X+Y+Z-W$ and
+$T_0=10^{10}+X+2Y+3Z-4W$. The six separating values in lexicographic order are
+\[
+ (X,Y,Z,W,6S_0-T_0,T_0-5S_0).
+\]
+For the three-dimensional table put $\xi=(X,Y,Z,50000-X-Y-Z)$ and evaluate
+$100(F_i-F_j)(\xi)+d_{ij}(\xi)$ using the linear expressions from Section~\ref{construct}. Extend by antisymmetry. The minima of the comparisons directed from the owner are $978$ and $110$, respectively.
+
+For a move $a:i\to\ell$, set $b=i$ if $\ell\ne j$ and $b=t$ otherwise. Concatenate the three lists
+\[
+ (a),\qquad E_{\ell b},\qquad E_{b\ell}.
+\]
+There are $d+2$ different indices. Write the corresponding homogeneous columns $(p,1)$ in this order and take the alternating maximal minors, starting with a positive coefficient at $a$ by changing the overall sign if needed. The first two lists have strictly positive coefficients and the third strictly negative ones in every case. The signed sum is zero, so the enlarged part and the surviving blocker intersect. The minimum absolute coefficient is
+$3593360898$ in dimension three and $36892238633384193056707011027$ in dimension four.
+
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$d$&$n$&Maximal minors&Smallest absolute minor&Circuits&Moves\\\midrule
+3&40&91\,390&396162&658\,008&160\\
+4&30&142\,506&2026891156148449825289379561&593\,775&90\\\bottomrule
+\end{tabular}
+\end{center}
+The positive lower bounds on the absolute values of the maximal homogeneous minors certify general position. The program \prg{certify.py} verifies the shorter list of witnesses. Independently, \prg{circuits.py} uses the coordinates and owner labels alone. It computes the minors by fraction-free elimination, checks every initial pair and enumerates every signed circuit as in Appendix~\ref{arithapp}. There are at least twelve witnesses per move in dimension three and nine in dimension four. Neither computation is needed for the existence proofs.
+
+\subsection*{Deletion and a smaller four-dimensional certificate}
+The following computation strengthens the size bound at $d=k=4$. All restrictions in the statement keep the original assignment of the remaining points.
+
+\begin{proposition}[Computer-assisted]\label{minimal}
+Among restrictions of Table~\ref{datafour} with $n>4$ and four nonempty parts, exactly sixteen are isolated. They are obtained by deleting any subset of $\{12,17,22,27\}$. Table~\ref{datafive} has no proper isolated restriction with $n>5$ and five nonempty parts.
+\end{proposition}
+\begin{proof}
+For each possible move $p\to j$, form the family $\W(p,j)$ of all circuits witnessing a blockage, removing $p$ from each support. In the circuit, one side consists of $p$ and possibly points of $P_j$, the other of points of a single $P_b\setminus\{p\}$ with $b\ne j$. Initial disjointness forces a witness to include $p$. Thus a move from a nonsingleton in a restriction to $U$ is blocked exactly when $W\subseteq U$ for some $W\in\W(p,j)$. This uses the circuit criterion in Appendix~\ref{arithapp}.
+
+Draw $p\to q$ whenever $q\in\bigcap_{W\in\W(p,j)} W$ for some $j$. Start at any same-part pair. In each round take the union with all out-neighbors of retained points having a retained partner in their part at the start of the round. Every isolated restriction containing the starting pair contains this closure. Here are the finite counts from \prg{circuits.py}. Intervals give the extreme closure sizes after each round.
+\[
+\begin{array}{c|rr|rrrr}
+d&\text{arcs}&\text{seeds}&1&2&3&4\\\hline
+4&132&100&4\text{--}14&9\text{--}27&24\text{--}28&26\text{--}28\\
+3&183&140&7\text{--}13&20\text{--}38&39\text{--}40&40
+\end{array}
+\]
+The fourth round is stable in both tables. Enumerate every superset of each closure and remove duplicates. This leaves sixteen candidates in dimension four and one in dimension three. Testing the containment condition above accepts them all. A restriction with $n>k$ has a same-part pair, proving completeness.
+\end{proof}
+
+For the smallest restriction the part sizes are $6,7,7,6$. The 78 moves have 5\,028 witnesses in total, with minimum eight per move. Independently, \prg{reduced.py} checks the 65\,780 maximal minors and one supplied integer equation for each move. For example, for row $0$ moving to part $2$, the two supports are $\{0,2,20,21\}$ and $\{23,24\}$. The strict signed dependences are stable, so the copying argument of Lemma~\ref{frame} gives every size $n\ge26$ in dimension four. Minimality here is relative to the two listed partitions.
+
+\subsection*{Two examples of expansion in a section}
+Take $h$ to be the last coordinate. Label $(i,0,1)$ by $i$ for $0\le i\le4$ and start with the four blocks on the left below. We write a block as a string of labels. Neither point of the last block can move directly to the first. Lemma~\ref{expandsection} applies with $x$ at label 3 and $z$ at label 1. The transfers are
+\[
+ 0\mid1\mid2\mid34\ \longrightarrow\
+ 0\mid1\mid23\mid4\ \longrightarrow\
+ 0\mid12\mid3\mid4\ \longrightarrow\
+ 01\mid2\mid3\mid4 .
+\]
+The final receiver contains the original singleton at 0, which was never omitted.
+
+For an unbounded section, take $A=\{(0,0,1)\}$ and the second part
+$\{v,w\}$ with $v=(2,0,1)$ and $w=(1,1,-1)$. The form $x_1-x_3$ separates the parts. The second cone meets $h=1$ in the ray $v+t(v+w)$, $t\ge0$, since its coefficients must differ by one. Transferring $v$ to $A$ leaves an empty positive section for the donor, and $h$ separates the new parts. The program \prg{sections.py} checks both examples and the fixed-center obstruction in Section~\ref{radial}.
+
+\subsection*{Checks on the four-dimensional argument}
+There are two small independent checks of Theorem~\ref{sign}. In the basis $a,b,c,d'$ normalize the coordinates of $x$ to signs $s_i$, writing the coordinates of $y$ as $s_i t_i$. All maximal minors up to sign are $1$, $t_i$ or $t_i-t_j$. Thus the four signs and the order of the five numbers $0,t_1,\ldots,t_4$ determine all expansion signs by Cramer's rule. The program \prg{check\_four.py} examines these $2^4\cdot5!$ possibilities.
+
+Alternatively place a basis for the space of relations among the six vectors in the two rows of a matrix with columns $z_e\in\R^2$ indexed by increasing edges. Every two columns are independent, since a relation vanishing in two positions would otherwise exist. For an edge $e$ with opposite $o$, the coefficients $\det(z_o,z_f)$ give a relation omitting $o$. For $f$ adjacent to $e$, let $\epsilon_{ef}$ be $1$ if the common endpoint occurs in the same position and $-1$ otherwise. The corresponding neighbor coefficient is
+\[
+ -\epsilon_{ef}\,\det(z_o,z_f)/\det(z_o,z_e).
+\]
+By a common change of basis and positive column scalings set $z_{12}=(1,0)$ and write the others as $\pm(t,1)$ with positive sign for $13$. The order of the five distinct finite parameters and the four free signs give $5!\cdot2^4$ tests in \prg{check\_four\_dual.py}. In each enumeration 1\,912 cases have some count one or two, and the other eight have six threes.
+
+For a geometric test in which \eqref{easy} fails initially, pair the points $a_i\pm20u_i$ using the two ordered lists below.
+\[
+\begin{aligned}
+(a_i)&=((0,0,0),(0,0,1),(1,1,0),(2,3,5)),\\
+(u_i)&=((1,0,0),(0,1,0),(0,0,1),(1,1,1)).
+\end{aligned}
+\]
+The four lines are pairwise skew. For each $i$ and every other pair $j,k$, the equation $2(a_i+s u_i)=a_j+t u_j+a_k+w u_k$ has a solution with $|s|,|t|,|w|\le6$ by substitution. This certifies all twelve failures of separation. The full graph has 1\,371 vertices, 11\,730 edges and diameter six by \prg{graphs.py}.
+
+\section{Proof of the arithmetic criterion}\label{arithapp}
+For background on the critical point method and Hermite trace forms see \cite{BPR}. We include the details for our particular deformation.
+\subsection{The finite list of sign words}
+For a fixed $r$, relabel and normalize the first $r+1$ points to $0,e_1,\ldots,e_r$. For each $(r+1)$-subset $I$ let $\Delta_I$ be the determinant with columns $(p,1)$ in increasing index order. There are $M=\binom{n}{r+1}$ such polynomials in the remaining coordinates. Enumerate the $3^M$ words $\omega$ of prescribed signs $-1,0,1$. Retain the fixed frame sign and require every pair of indices to lie in some nonzero basis, to enforce distinct points.
+
+For each word mark a subset independent when contained in a nonzero basis. For each minimal dependent set $\Gamma=(a_1,\ldots,a_q)$ in increasing order extend $\Gamma\setminus\{a_1\}$ to a basis by an ordered list $B$ disjoint from $\Gamma$. Use signs
+\[
+ (-1)^i\operatorname{sgn}\det(\Gamma\setminus\{a_i\},B),\qquad 1\le i\le q,
+\]
+keeping the displayed column order, so that a sorting permutation contributes its sign. Discard a word if a required extension fails, a coefficient vanishes, or both signs do not occur. All these tests are necessary for actual configurations by cofactor expansion. For an actual configuration, the full dependence has zero coefficients on $B$.
+
+List unordered partitions of the indices into $k$ nonempty parts. Remove a partition if two parts contain the two opposite supports of any one of these dependences. For a realizable word, the surviving partitions are precisely the crossing-free ones. Indeed, two intersecting hulls give a signed dependence. Choose one of minimal support among dependences with the required signs. A further independent dependence on that support would allow a perturbation until a coefficient first vanishes, keeping all other weak signs and a nonzero relation. The last homogeneous row ensures that both signs remain. Thus the chosen dependence has minimal dependent support. The converse follows by normalizing the positive and negative sums.
+
+Join the remaining partitions by transfers as in the definition, writing $A$ for the adjacency matrix and $v$ for its order. Collect in $\mathcal B_r$ the words with $v\ge2$ for which $(I_v+A)^{v-1}$ has a zero entry. This is exactly the disconnection test since any shortest path is simple.
+
+\subsection{An arithmetic realization test}
+Include one extra real variable $s$ among the $m=r(n-r-1)+1$ variables $z$. For $J=\{I:\omega_I\ne0\}$ put
+\[
+ P=\sum_{I\notin J}\Delta_I^2+
+       \left(s\prod_{I\in J}\Delta_I-1\right)^2,\qquad
+ L=2rM+4,\qquad g_t=P/t+\sum_{\alpha=1}^m z_\alpha^L .
+\]
+Each $\Delta_I$ has degree at most $r$ by expansion along the constant row, and the frame determinant is constant and active. Thus
+\[
+ \deg P\le\max\{2r,2+2r(M-1)\}<L.
+\]
+The exponent $L$ is even. The polynomial $P$, the deformation $g_t$, the algebra below, the bound $C$ and the signature functional all depend on the word through $J$. Work first over $\mathbb Q(t)$ in the algebra
+\[
+ \mathcal A=\mathbb Q(t)[z]/(\partial_1g_t,\ldots,\partial_mg_t).
+\]
+The monomials with each exponent below $L-1$ are a basis. The replacements
+$z_\alpha^{L-1}\mapsto-\partial_\alpha P/(Lt)$ lower total degree. Two distinct possible replacements in a monomial can be made in either order on the designated factors, yielding the same product. Induction on degree gives a unique linear remainder, which annihilates all monomial multiples of the defining relations. This proves both spanning and independence, also after any specialization $t>0$.
+
+Let $M_f$ denote multiplication by $f$ in the displayed monomial basis. In the Laurent polynomial
+$\det(vI-M_{g_t})$ take the coefficient $b(v)$ of the lowest power of $t$ that occurs. It is a nonzero polynomial. Write $b(v)=\sum_{i=0}^j b_i v^i$, $b_j\ne0$. Take a rational $C>1+\max_{0\le i<j}|b_i/b_j|$, with empty maximum zero. Every bounded limit of eigenvalues as $t\downarrow0$ is a root of $b$, by dividing out the lowest power. All roots have modulus strictly less than $C$ by the geometric series bound. In particular $C$ is not an eigenvalue for all sufficiently small positive $t$.
+
+The word is realizable if and only if, for all sufficiently small $t>0$, there is a real critical point of $g_t$ with $g_t<C$ and the prescribed signs on $J$. For the forward direction minimize $g_t$ on the closed set $\omega_I\Delta_I\ge0$ for $I\in J$. A witness with $s$ the reciprocal product gives a uniform bound, and coercivity gives a minimum. Where an active determinant vanishes, $g_t\ge1/t$. Thus the minimum is interior for small $t$, hence critical. Evaluation at a critical point gives an eigenvalue of multiplication by $g_t$ by duality. The bound on limit values forces these minima below $C$ eventually. Conversely, a sequence of such points with $t\downarrow0$ stays bounded and satisfies $P\le Ct$. A limit along a subsequence has $P=0$, hence no active determinant vanishes and all signs agree.
+
+For $f\in\mathcal A$ let $\sigma(f)$ be the signature of the symmetric form
+\[
+ (u,v)\longmapsto\operatorname{Tr}(M_{fuv})
+\]
+for sufficiently small positive $t$. This integer uses only rational arithmetic. Diagonalize by symmetric congruence over $\mathbb Q(t)$, using a sum of basis vectors if every diagonal entry vanishes but some off-diagonal entry is nonzero. For each nonzero pivot take the sign of the first nonzero Laurent coefficient at zero. All choices specialize correctly for sufficiently small $t>0$.
+
+Fix $t>0$ at which the coefficients of the chosen representative of $f$ are defined. The signature of the specialized form equals the sum of the signs of $f$ over the distinct real critical points. To see this, simultaneously triangularize the commuting multiplication matrices over $\mathbb C$ by successively taking a common eigenvector and passing to the quotient. Each diagonal position is a character, hence evaluation at a solution of the critical equations. All solutions occur, since evaluation is a common left eigenvector and a linear combination separating any missing point from the finite list would contradict its spectrum. Trace therefore sums evaluations with positive multiplicities. Choose a real linear combination of the coordinates separating all the distinct complex solutions. Its multiplication matrix is real, so conjugate eigenvalues have the same algebraic multiplicity. Thus the two evaluations in each conjugate pair have equal multiplicities. Interpolation at the distinct points is onto, with conjugate values prescribed at conjugate pairs, by taking products of separating affine forms and averaging with the conjugate polynomial. A real point contributes its sign, regardless of multiplicity. At a nonreal pair write $f=a+bi$ at one point. The real form on $\mathbb C$ contributed by the pair is a positive multiple of $\operatorname{Re}(fuv)$, with matrix
+$\left(\begin{smallmatrix}a&-b\\-b&-a\end{smallmatrix}\right)$
+up to that factor. This block is zero or has negative determinant, hence has signature zero. This also accounts for multiple roots.
+
+With $Q_D=\prod_{I\in D}\Delta_I$ for a family $D\subseteq J$ (the empty product is one), set
+\begin{align}
+ N(\omega)&=2^{-|J|-1}\sum_{D\subseteq J}
+ \left(\prod_{I\in D}\omega_I\right)
+ \left[\sigma(Q_D)+\sigma((C-g_t)Q_D)\right],\label{count}\\
+ \rho(n,k)&=\min\left\{3\le r\le R_0:
+                  \sum_{\omega\in\mathcal B_r}N(\omega)>0\right\}.\label{rho}
+\end{align}
+Again an empty minimum is infinity. After fixing $C$, take a common interval $0<t<\delta<1/C$ on which all the finitely many rational functions used in the congruences are defined, the basis changes remain invertible, the pivot signs are stable and $C$ is excluded from the spectrum. In \eqref{count} points above $C$ cancel. Below $C$ no active determinant vanishes, since a zero would give $g_t\ge 1/t>C$. Expanding $\prod_{I\in J}(1+\omega_I\sgn\Delta_I)$ gives the indicator of the required signs after division by $2^{|J|}$. Thus $N(\omega)>0$ is equivalent to realizability. This proves Proposition~\ref{arith}.
+
+Even for $(n,k,r)=(9,4,4)$ we have $M=126$, $m=17$ and $(L-1)^m=1011^{17}\approx1.20\cdot10^{51}$. This is the dimension of a single quotient algebra. There are $3^{126}$ candidate words before filtering. The criterion does not give a practical classification of the remaining cases in Section~\ref{few}.
+
+\lab{A sign example}Outside the rank range of the proposition, the realization step can be illustrated with $r=1,n=3$. For $0,1,x$ the three minors are $-1,-x,1-x$. In increasing order of $x$ the last two signs are $(+,+),(0,+),(-,+),(-,0),(-,-)$. The two zero cases fail distinctness. Here $M=3$, $L=10$ and the quotient dimension is $9^2=81$. This is a direct sign check.
+
+\section*{Formal verification}
+We have completed a Lean~4 formalization of the results of this paper. The
+\href{https://github.com/WHK1453/crossing-free-partition-graphs}{project repository}
+contains the sources, a guide to the declarations and a record of the verification run.
+In the namespace \texttt{PG}, the declarations \texttt{h1}, \texttt{h2} and
+\texttt{h3} give the ordinary, fixed-center and variable-center classifications,
+respectively. The declaration \texttt{w12} gives the diameter bound and
+\texttt{p73} handles the thirteen-point example. For Proposition~\ref{arith},
+\texttt{Arith.paper101} and \texttt{Arith.paperBand} prove the criterion
+for a fixed cardinality and for the specified range. Proving this criterion
+does not evaluate the remaining thresholds.
+
+The recorded Windows run used Lean and Mathlib~4.37.1. All 265 mathematical
+modules, the root module and six checks compiled successfully. Separate
+processes replayed all 272 targets using Lean's own kernel. The audit of
+5,656 project theorem entries, including generated declarations, found only
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound} among their
+transitive axiom dependencies. The formalization uses no proof placeholders,
+project axioms or \texttt{native\_decide}. Replay checks the formal statements.
+Their correspondence with the mathematical text remains a matter for review.
+
+\section*{Data and code availability}
+The \href{https://github.com/WHK1453/crossing-free-partition-graphs/tree/2a2e274c71816ee900431ae2a2cc064cd8ce28e2}{verification archive (commit \texttt{2a2e274c7181})} provides the reproducible checks. 
+The supplement contains the coordinate data, integer witnesses, source code and expected output. Paths below are relative to its root. The computer-assisted proofs of Propositions~\ref{thirteen} and~\ref{minimal} use two full graph enumerations (\prg{components.cpp} and \prg{cuts.cpp}) and a circuit enumeration (\prg{circuits.py}), respectively. The files \prg{full.py} and \prg{run.py} reproduce these computations. The file \prg{independent/rerun.py} runs additional checks, including direct checks of the coordinate tables in both manuscripts.
+
+For the radial results, \prg{radial.py} tests Lemma~\ref{expandsection} on four configurations and \prg{fixed.py} checks 264 graphs and 72 projection overlaps. The script \prg{independent/rays/pairs.py} tests the line graph description on 900 instances. The script \prg{lift.py} verifies the five-dimensional example following Corollary~\ref{monotone}. The supplement documents software versions, commands and resource use. Only small tests of the arithmetic subroutines in \prg{cardinality.py} have been run. The remaining values of $\rho$ have not been tabulated.
+
+\section*{Declaration on generative AI}
+The submitter directed the investigation and supplied review material. No part of this manuscript is claimed to have been checked and understood by a human. Model-based reviews and computational checks do not constitute human peer review.
+
+OpenAI's GPT-6.3 Astra was used for mathematical development, coordinate searches, checking, writing, programming and Lean formalization. A review attributed to Anthropic's Claude Opus 5.6 supplied the idea of six triangles surrounding singleton parts and suggested a thirteen-point example in general position. The constructions, coordinates and computations reported here were developed separately from that description.
+
+A subsequent review attributed to the same model suggested using two cuts at the same generic center in Theorem~\ref{radthree}.
+\begin{thebibliography}{99}
+\bibitem{AO}
+N. Alon and S. Onn, \emph{Separable partitions}, Discrete Appl. Math. \textbf{91} (1999), 39--51.
+\href{https://doi.org/10.1016/S0166-218X(98)00142-5}{doi:10.1016/S0166-218X(98)00142-5}.
+\bibitem{GMOT}
+S. G. G\'omez-Galicia, G. L. Maldonado, D. Oliveros and A. J. Torres,
+\emph{On $k$-crossing-free partition graphs}, preprint (2026),
+\href{https://arxiv.org/abs/2612.34065v1}{arXiv:2612.34065v1}.
+\bibitem{ORST}
+D. Oliveros, \'E. Rold\'an, P. Sober\'on and A. J. Torres,
+\emph{Tverberg partition graphs}, SIAM J. Discrete Math. \textbf{39} (2025), 863--880.
+\href{https://doi.org/10.1137/23M1610938}{doi:10.1137/23M1610938}.
+\bibitem{BPR}
+S. Basu, R. Pollack and M.-F. Roy, \emph{Algorithms in Real Algebraic Geometry}, 2nd ed., Algorithms and Computation in Mathematics, vol.~10, Springer, 2006.
+\href{https://doi.org/10.1007/3-540-33099-2}{doi:10.1007/3-540-33099-2}.
+
+\bibitem{RW}
+A. Razen and E. Welzl, \emph{On the number of crossing-free partitions}, Comput. Geom. \textbf{46} (2013), 879--893.
+\href{https://doi.org/10.1016/j.comgeo.2011.07.001}{doi:10.1016/j.comgeo.2011.07.001}.
+\bibitem{HR}
+F. K. Hwang and U. G. Rothblum, \emph{On the number of separable partitions}, J. Comb. Optim. \textbf{21} (2011), 423--433.
+\href{https://doi.org/10.1007/s10878-009-9263-4}{doi:10.1007/s10878-009-9263-4}.
+\bibitem{B10}
+S. A. Borgwardt, \emph{A Combinatorial Optimization Approach to Constrained Clustering}, doctoral dissertation, Technische Universit\"at M\"unchen, 2010.
+\href{https://mediatum.ub.tum.de/doc/981120/759170.pdf}{mediaTUM 981120}.
+\bibitem{BV}
+S. Borgwardt and C. Viss, \emph{Constructing clustering transformations}, SIAM J. Discrete Math. \textbf{35} (2021), 152--178.
+\href{https://doi.org/10.1137/20M1330658}{doi:10.1137/20M1330658}.
+\href{https://arxiv.org/abs/1904.05406}{arXiv:1904.05406}.
+\bibitem{BHZ}
+S. Borgwardt, F. Happach and S. Zirkelbach, \emph{An algorithm for the separation-preserving transition of clusterings}, INFORMS J. Optim. \textbf{5} (2023), 1--26.
+\href{https://doi.org/10.1287/ijoo.2022.0074}{doi:10.1287/ijoo.2022.0074}.
+\href{https://arxiv.org/abs/2012.05929}{arXiv:2012.05929}.
+
+\bibitem{Aur}
+F. Aurenhammer, \emph{Power diagrams: properties, algorithms and applications}, SIAM J. Comput. \textbf{16} (1987), 78--96.
+\href{https://doi.org/10.1137/0216006}{doi:10.1137/0216006}.
+\bibitem{BHR}
+E. R. Barnes, A. J. Hoffman and U. G. Rothblum, \emph{Optimal partitions having disjoint convex and conic hulls}, Math. Programming \textbf{54} (1992), 69--86.
+\href{https://doi.org/10.1007/BF01586042}{doi:10.1007/BF01586042}.
+\bibitem{AHA}
+F. Aurenhammer, F. Hoffmann and B. Aronov, \emph{Minkowski-type theorems and least-squares clustering}, Algorithmica \textbf{20} (1998), 61--76.
+\href{https://doi.org/10.1007/PL00009187}{doi:10.1007/PL00009187}.
+\bibitem{SS}
+J. Snoeyink and J. Stolfi, \emph{Objects that cannot be taken apart with two hands}, Discrete Comput. Geom. \textbf{12} (1994), 367--384.
+\href{https://doi.org/10.1007/BF02574386}{doi:10.1007/BF02574386}.
+\bibitem{FMM}
+K. Fukuda, H. Miyata and S. Moriyama, \emph{Complete enumeration of small realizable oriented matroids}, Discrete Comput. Geom. \textbf{49} (2013), 359--381.
+\href{https://doi.org/10.1007/s00454-012-9470-0}{doi:10.1007/s00454-012-9470-0}.
+\end{thebibliography}
+\clearpage
+\section*{Coordinate tables}
+\begin{center}
+\fontsize{9.3}{10.35}\selectfont
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.00}
+\refstepcounter{table}\label{datafour}\textbf{\tablename~\thetable}\quad Four parts in four dimensions\par\smallskip
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$a$&$i$&$j$&$t$&$X$&$Y$&$Z$&$W$\\\midrule
+0&1&2&4&1001&1315788814&1754385086&289473541\\
+1&1&2&3&1002&1315788817&1754385090&-26315776\\
+2&2&1&4&-1003&2902376120&-351803163&145118804\\
+3&2&1&4&-1002&2887140554&-349956431&118110297\\
+4&2&1&3&-1001&-263158027&3859651055&131579011\\\addlinespace[1.9pt]
+5&1&3&4&624999809&1002&1249999627&-5499998351\\
+6&1&3&2&624999811&998&1249999624&499999849\\
+7&3&1&4&1341463816&-1002&-243902514&-2682927633\\
+8&3&1&4&1410256834&-998&-256410336&-2307693000\\
+9&3&1&2&-125000040&-1002&2750000827&-2500000753\\\addlinespace[1.9pt]
+10&1&4&3&1754385786&2631578681&1003&4938596997\\
+11&1&4&2&1754385789&2631578684&1003&4622807557\\
+12&4&1&3&3869833282&-527704538&-1000&3764291376\\
+13&4&1&3&3849519196&-524934433&-997&3692037866\\
+14&4&1&2&-350877228&5789474260&-1003&5833332914\\\addlinespace[1.9pt]
+15&2&3&4&-390624961&-1718749829&8880208447&999\\
+16&2&3&1&-79113914&31645569&3950422548&1001\\
+17&3&2&4&-866141821&-866141821&5406823688&-1000\\
+18&3&2&4&-852713263&-697674489&5167958173&-997\\
+19&3&2&1&15822785&-158227865&4678269512&-1000\\\addlinespace[1.9pt]
+20&2&4&3&-158227802&8710441424&-6962023226&1582278006\\
+21&2&4&1&-781249767&5039061989&3124999065&7812497659\\
+22&4&2&3&-1486486931&14831084529&-14864869327&-1351351758\\
+23&4&2&3&-2037037647&16620374354&-16666671666&-1851852409\\
+24&4&2&1&31645578&6574368060&-3164557910&3481013706\\\addlinespace[1.9pt]
+25&3&4&2&6600736099&-3164555381&-3481010920&-52742589\\
+26&3&4&1&13372390150&-15624992187&1562499222&-260416539\\
+27&4&3&2&8407467413&-6748469630&-1687117409&10224952\\
+28&4&3&2&8630177608&-7189546081&-1470588968&10893255\\
+29&4&3&1&3919271791&3125001560&-7812503906&-572916951\\
+\bottomrule
+\end{tabular}\par
+\vspace{4mm}
+\setlength{\tabcolsep}{3.4pt}
+\refstepcounter{table}\label{datafive}\textbf{\tablename~\thetable}\quad Five parts in three dimensions\par\smallskip
+\begin{tabular}{@{}rrrrrrr@{\quad\vrule\quad}rrrrrrr@{}}
+\toprule
+$a$&$i$&$j$&$t$&$X$&$Y$&$Z$&$a$&$i$&$j$&$t$&$X$&$Y$&$Z$\\\midrule
+0&0&1&3&3&12499&184&20&2&3&1&-6801&-6252&-5980\\
+1&0&1&4&2&12499&37314&21&2&3&4&70134&-6251&-7566\\
+2&0&2&3&12499&3&193&22&2&4&0&12500&-198&37638\\
+3&0&2&4&12500&3&37320&23&2&4&3&108796&-18751&-21485\\
+4&0&3&1&189&37499&3&24&3&0&2&12501&-61&-3\\\addlinespace[1.9pt]
+5&0&3&2&37499&182&3&25&3&0&4&12501&37563&-2\\
+6&0&4&1&188&37499&12309&26&3&1&2&-6248&-5595&-5521\\
+7&0&4&2&37499&197&12302&27&3&1&4&-6249&70349&-7025\\
+8&1&0&2&-2&-62&37501&28&3&2&0&37500&66&-190\\
+9&1&0&3&-2&37501&-62&29&3&2&1&-20075&-18749&-18981\\\addlinespace[1.9pt]
+10&1&2&3&-6251&-5525&-5300&30&3&4&1&-17313&104544&-18752\\
+11&1&2&4&-18751&-19982&106040&31&3&4&2&66176&-4839&-6251\\
+12&1&3&0&-191&12500&64&32&4&0&1&-62&12501&37564\\
+13&1&3&4&-18751&108580&-20033&33&4&0&3&37501&12563&-62\\
+14&1&4&2&-6251&-6799&68545&34&4&1&0&63&37500&12625\\\addlinespace[1.9pt]
+15&1&4&3&-6251&70132&-6862&35&4&1&2&-18749&-20050&106287\\
+16&2&0&1&-62&-2&12501&36&4&2&1&-5599&-6249&66921\\
+17&2&0&4&37501&-2&12563&37&4&2&3&70414&-6249&-7645\\
+18&2&1&3&-18749&-17537&-17580&38&4&3&1&-5560&68289&-6248\\
+19&2&1&4&-6248&-6995&68798&39&4&3&2&101132&-16202&-18749\\
+\bottomrule
+\end{tabular}\par
+\end{center}
+\clearpage
+\begin{center}
+\refstepcounter{table}\label{dataextra}
+\textbf{\tablename~\thetable}\quad Thirteen parts on twenty-five points in three dimensions\par\medskip
+\fontsize{10.5}{13.5}\selectfont
+\setlength{\tabcolsep}{11pt}
+\begin{tabular}{rrrrr}
+\toprule
+$i$ & Part & $X$ & $Y$ & $Z$\\
+\midrule
+0&1&-99996&10000017&-19910009\\
+1&1&-100007&9999990&-20090008\\
+2&1&-100010&-30000015&59999989\\
+\addlinespace[2pt]
+3&2&99998&9999980&20090008\\
+4&2&100009&10000020&19909987\\
+5&2&99981&-29999987&-60000010\\
+\addlinespace[2pt]
+6&3&10000011&-19909992&-100001\\
+7&3&10000011&-20090015&-100004\\
+8&3&-29999981&59999990&-100000\\
+\addlinespace[2pt]
+9&4&9999999&20089984&100014\\
+10&4&10000003&19909982&99993\\
+11&4&-30000000&-59999999&99984\\
+\addlinespace[2pt]
+12&5&-19910001&-100014&9999995\\
+13&5&-20089982&-100011&10000011\\
+14&5&59999998&-100003&-29999985\\
+\addlinespace[2pt]
+15&6&20089997&99992&9999985\\
+16&6&19910016&100011&9999989\\
+17&6&-60000011&100000&-29999990\\
+\addlinespace[2pt]
+18&7&-50&71&54\\
+19&8&100&-67&21\\
+20&9&29&-34&30\\
+21&10&95&-43&36\\
+22&11&-38&-79&61\\
+23&12&-66&-34&-20\\
+24&13&64&38&66\\
+\bottomrule
+\end{tabular}
+\end{center}
+Let $p_i$ be the point in row $i$ and $v_i=(p_i,1)$. To check the transfer of $p_0$ to the singleton $\{p_{18}\}$, use the following identity.
+\[
+\begin{aligned}
+ 13594230438920315\,v_0+2691536302297480167\,v_{18}
+ &=1753695224550304769\,v_6\\
+ &\quad+275114447189874762\,v_7\\
+ &\quad+676320860996220951\,v_8 .
+\end{aligned}
+\]
+Dividing by the common sum of the coefficients exhibits a point of the open segment $(p_0,p_{18})$ in the relative interior of the third triangle. Thus the transfer is blocked even after $p_0$ is removed from the first triangle. The other transfers are tested by the same signed-minor rule in \prg{cages.py}.
+\end{document}

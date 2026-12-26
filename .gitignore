@@ -1,0 +1,6 @@
+Lean/.lake/
+Lean/.pgfast/
+*.aux
+*.fls
+*.fdb_latexmk
+*.synctex.gz

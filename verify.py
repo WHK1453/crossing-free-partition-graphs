@@ -14,7 +14,7 @@ def read(name):
 if (root/'SHA256SUMS').is_file():
     for line in (root/'SHA256SUMS').read_text().splitlines():
         h,n=line.split('  ',1)
-        check(Path(n).name==n and sha((root/n).read_bytes())==h,n)
+        check((root/n).resolve().is_relative_to(root) and (root/n).is_file() and sha((root/n).read_bytes())==h,n)
 s=read('Lean-Source.zip')
 e=read('Lean-Evidence.zip')
 inputs=e['inputs'].decode().splitlines()
